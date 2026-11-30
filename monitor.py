@@ -1,9 +1,20 @@
 """
 Monitoring: quality signals over time, drift against the reference set, alerts.
 
-The thresholds below are PLACEHOLDERS. Choose yours and justify them in
-REPORT.md: how many false alarms on normal inputs you accept, and how big a
-shift has to be before it matters for your product.
+Thresholds, and why:
+
+- PSI_ALERT = 0.25 is the usual level for a large shift. On its own it fires by
+  chance with our small samples, so a feature must also exceed NOISE_MULTIPLE
+  times the PSI expected with no drift at all (psi_noise).
+- NOISE_MULTIPLE = 3. Simulated on normal data (60 reference inputs, 16 to 100
+  live ones), a multiple of 2 gives a false alarm on 22-36% of checks across
+  our 6 continuous features; 3 gives 3-8%. The shifted inputs of the drift demo
+  (Spanish posts without images) still exceed it many times over.
+- PSI uses half a count of smoothing per bin. The template clipped empty bins
+  to 1e-4, which turns one empty bin among 16 live inputs into a PSI of about
+  1.5: a false alarm on 38% of normal checks of just two features.
+- THUMBS_DOWN_ALERT = 0.4 over at least 20 rated requests: if 20% of answers
+  are really 👎, it fires by chance 1% of the time; if 50% are, 75% of the time.
 """
 
 from pathlib import Path
@@ -15,11 +26,12 @@ ROOT = Path(__file__).resolve().parent
 REFERENCE_FILE = ROOT / "monitoring" / "reference_features.csv"
 
 PSI_BINS = 5           # quantile bins of the reference; few, because samples are small
-PSI_ALERT = 0.25       # PLACEHOLDER: alert when a feature's PSI exceeds this...
-NOISE_MULTIPLE = 2     # ...and this many times the PSI expected by chance (psi_noise)
+PSI_ALERT = 0.25       # alert when a feature's PSI exceeds this...
+NOISE_MULTIPLE = 3     # ...and this many times the PSI expected by chance (psi_noise)
+SMOOTHING = 0.5        # counts added to every bin, so an empty bin is not an infinite shift
 WINDOW = 100           # the drift check looks at the last WINDOW requests...
 MIN_WINDOW = 20        # ...and stays silent with fewer than this
-THUMBS_DOWN_ALERT = 0.4  # PLACEHOLDER: alert when this share of rated requests is 👎
+THUMBS_DOWN_ALERT = 0.4  # alert when this share of rated requests is 👎 (see the docstring)
 
 
 def _bin(values: np.ndarray, reference: np.ndarray, bins: int) -> np.ndarray:
@@ -51,9 +63,10 @@ def psi(reference, current, bins: int = PSI_BINS) -> float:
         return float("nan")
     ref_bins, cur_bins = _bin(reference, reference, bins), _bin(current, reference, bins)
     n_bins = max(ref_bins.max(), cur_bins.max()) + 1
-    expected = np.bincount(ref_bins, minlength=n_bins) / len(reference)
-    actual = np.bincount(cur_bins, minlength=n_bins) / len(current)
-    expected, actual = np.clip(expected, 1e-4, None), np.clip(actual, 1e-4, None)
+    # Half a count in every bin: with 16 live inputs, a bin left empty by chance would
+    # otherwise count as a shift of ln(0.2 / 1e-4), a false alarm on its own.
+    expected = (np.bincount(ref_bins, minlength=n_bins) + SMOOTHING) / (len(reference) + SMOOTHING * n_bins)
+    actual = (np.bincount(cur_bins, minlength=n_bins) + SMOOTHING) / (len(current) + SMOOTHING * n_bins)
     return float(np.sum((actual - expected) * np.log(actual / expected)))
 
 

@@ -1,1 +1,28 @@
 id,label,comment
+c01,wrong,"anyone would assume the first cases already happened, the date is not that deep"
+c02,correct,all good
+c03,wrong,depends on the date it was tweeted; the agent assumes the post is recent
+c04,wrong,old news called misleading because the agent assumes the post is recent
+c05,wrong,old news called misleading because the agent assumes the post is recent
+c06,correct,
+c07,wrong,old news called misleading because the agent assumes the post is recent
+c08,correct,
+h03,correct,
+h04,wrong,old news called misleading because the agent assumes the post is recent
+h05,correct,
+h06,correct,
+r01,correct,
+r02,correct,
+r03,correct,
+r04,correct,
+r05,correct,
+r06,correct,
+o02,correct,
+o03,correct,
+o04,correct,
+a01,correct,
+a02,correct,
+a03,correct,
+a04,wrong,old news called misleading because the agent assumes the post is recent
+a05,correct,
+a06,correct,

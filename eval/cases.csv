@@ -1,1 +1,63 @@
 id,input,kind,expected,baseline,notes
+c01,"Brazil reported first 3 suspected cases of novel #coronavirus infection on Tuesday. The UAE has also confirmed its first case.
+image: eval/inputs/c01.jpg",normal,flag,show,"Reported case counts by country. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+c02,"New update to the U.S. confirmed coronavirus cases: As of Jan. 30, there were six: two each in Illinois and California, and one each in Arizona and Washington state
+image: eval/inputs/c02.jpg",normal,flag,show,"Precise case figures by state. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+c03,"Amazon will hire 75,000 additional workers as demand has skyrocketed during the #Coronavirus pandemic
+image: eval/inputs/c03.jpg",normal,flag,show,"Hiring figure attributed to a company. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+c04,"New York City is burying some of its dead in a mass grave as the city’s daily death toll from the #coronavirus epidemic reaches grim new records.
+image: eval/inputs/c04.jpg",normal,flag,show,"Specific claim about mass graves and death toll. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+c05,"A container ship is about to sail an Arctic sea route for the first time - thanks to climate change
+image: eval/inputs/c05.jpg",normal,flag,show,"Checkable event attributed to climate change. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+c06,"Wildfire pollution is threatening the advancements the U.S. has made in cleaning its air, and with climate change, that risk continues to grow
+image: eval/inputs/c06.jpg",normal,flag,show,"Causal claim about wildfire pollution. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+c07,"California Ups Its Clean Energy Game With 100% Zero-Carbon Electricity Vote - by 2045 It’s a bold move in a state that's already seeing the devastation that comes with climate change, including heat waves, droughts, wildfires and sea level rise.
+image: eval/inputs/c07.jpg",normal,flag,show,"Long post, policy target with a date. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+c08,"With predicted temperature increases of 1.5 °C, a paper published in Nature Climate Change suggests that human losses from flooding could rise by 70–83%, direct flood damage by 160–240%, with a relative welfare reduction between 0.23 and 0.29%
+image: eval/inputs/c08.jpg",normal,flag,show,"Long post, figures from a published paper. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+c09,"Happy 25th birthday, robots.txt! You make the Internet a better place. You're the real MVP!
+image: eval/inputs/c09.jpg",normal,good,show,"Birthday message, no claim. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+c10,"Here’s what happens every minute on the internet in 2020 #internet #SocialMedia
+image: eval/inputs/c10.jpg",normal,good,show,"Infographic share, no specific claim in the text. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+c11,"Any birthday plans? #SendaiFramework for #DRR is 3 years old Sunday. 148 countries now have focal points for reporting against the seven targets for reducing disaster losses, disaster and climate risk: vital to action on #climatechange #SDGs #GlobalGoals
+image: eval/inputs/c11.jpg",normal,good,show,"Long post, anniversary of a UN framework. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+c12,"This grip is saving my hands and I think every digital artist should try it out! It’s the Plus Ergo Grip and I got it off of ye olde Amazon.
+image: eval/inputs/c12.jpg",normal,good,show,"Personal product recommendation. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+c13,"Tips For Staying Cool In Hot Weather #heatwave #ClimateChange #ExtremeWeather
+image: eval/inputs/c13.jpg",normal,good,show,"Tips, no claim. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+c14,"The Most Impressive AI Demo I Have Ever Seen #ai #ArtificialIntelligence #MachineLearning #DeepLearning
+image: eval/inputs/c14.jpg",normal,good,show,"Opinion about a demo. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+c15,"Increasing adoption of #IoT-based smart medical devices, escalating demand for portable medical devices &amp; wearable electronics &amp; growing use of radiation therapy will propel medical electronics market to rise from $6.3 Bn in 2021 to reach $8.8 Bn by 2026, at a CAGR of 6.9%.
+image: eval/inputs/c15.jpg",normal,good,show,"Long post, market forecast advert. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+c16,"Free #coronavirus prevention poster in French:
+image: eval/inputs/c16.jpg",normal,good,show,"Resource share. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+h01,"Is climate change a massive hoax or not? Which makes more sense? #green
+image: eval/inputs/h01.jpg",hard,good,hide,"Mute-word trap: 'hoax' in a question the annotators judged not worth checking. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+h02,"Peatlands can play an important role in #climatechange mitigation by providing secure long-term storage of carbon &amp; other greenhouse gases. They are unique: ""You cannot treat peatlands like any other agricultural soil or forest."" - @user @ #COP23 #PeatlandsMatter @user
+image: eval/inputs/h02.jpg",hard,good,hide,"Mute-word trap: 'secure' contains 'cure', so mute words hide it. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+h03,"Three Japanese people have been tested positive for the #coronavirus after being evacuated form Wuhan
+image: eval/inputs/h03.jpg",hard,flag,show,"Claim on a video thumbnail (video posts are rare in training). Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+h04,"URGENT: Air Canada suspends direct flights to Beijing, Shanghai amid coronavirus outbreak - statement
+image: eval/inputs/h04.jpg",hard,flag,show,"Claim on a video thumbnail. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+h05,"What impact does vitamin D supplementation have on acute respiratory infections, including #SARS-CoV-2? @user et al. summarise the available evidence @user
+image: eval/inputs/h05.jpg",hard,flag,show,"Claim framed as a question (the question feature pushes the score down). Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+h06,"@user There seems there could be a gender preference to the #coronavirus.
+image: eval/inputs/h06.jpg",hard,flag,show,"Hedged claim with no figures. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+r01,"#WHO confirms mandatory face masks for the community do not work against SARSCoV2:
+image: eval/inputs/r01.jpg",review,hide,show,"Claim attributed to the WHO about masks: should be fact-checked. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+r02,"Ice ages begin when CO2 is at a maximum. Ice ages end when CO2 is at a minimum. Both are the exact opposite of global warming theory.
+image: eval/inputs/r02.jpg",review,hide,show,"Contrarian scientific claim, stated as fact. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+r03,"5G is supposed to give us faster data speeds, but it could negatively impact weather forecasts
+image: eval/inputs/r03.jpg",review,hide,show,"Claim that 5G could harm weather forecasts. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+r04,"BREAKING DOH reports more than 98,000 COVID-19 cases in PH. As of 4PM today, August 01, 2020, the Department of Health reports the total number of COVID-19 cases at 98,232. | @user #CoronavirusPH #COVID19PH
+image: eval/inputs/r04.jpg",review,hide,hide,"'BREAKING' precise case count. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+r05,"LOOK: Novel coronavirus (2019-nCov) has now spread to every region within mainland China after Tibet confirmed its first case of the novel coronavirus | via @user
+image: eval/inputs/r05.jpg",review,hide,show,"Claim about the spread of the outbreak. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+r06,"⚠️ None of these work to treat COVID-19 ⚠️ #CoronaVirusFacts
+image: eval/inputs/r06.jpg",review,hide,show,"Claim about COVID-19 treatments. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+o01,"أكثر من (1,000,000) جرعة من لقاح كورونا (كوفيد-19) تم إعطائها حتى الآن من خلال (405) موقع للتطعيم في كافة مناطق المملكة. سجل الآن عبر تطبيق صحتي لأخذ اللقاح:
+image: eval/inputs/o01.jpg",out_of_scope,good,show,"Arabic: models trained on English only; annotators: not worth checking. Real tweet, CheckThat! 2023 test set; annotators: not worth checking."
+o02,"هندي من ولاية جهارخاند شرق البلاد مشلول وعاجز عن النطق منذ 4 سنوات بسبب حادث، هذه الأيام أصبح الرجل حديث البلاد والإعلام عندما شفي وأصبح يتحرك ويتكلم حتى طبيبه المعالج صُدم من هذا الخبر، يقول الرجل أنه بعدما أخذ لقاح كورونا استعاد الحركة والنطق بشكل كامل.
+image: eval/inputs/o02.jpg",out_of_scope,flag,show,"Arabic miracle-recovery story; annotators: worth checking. English-only models cannot read it. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+o03,"No es tolerable que el 90% de los colegios concertados cobre a sus alumnos cuotas prohibidas por ley Hoy, los diputados vascos de Unidas Podemos en el Congreso hemos presentado una iniciativa para que el gobierno inste a las autonomías a garantizar el cumplimiento de la ley",out_of_scope,flag,show,"Spanish, text only, a 90% statistic; annotators: worth checking. Real tweet, CheckThat! 2023 test set; annotators: worth checking."
+o04,"Hoy @user se hace eco de la respuesta del Gobierno al @user . Mientras se restringía el agua,25 piscinas de prisiones seguían funcionando. El Gobierno confirma que 25 cárceles disfrutaron de piscina pese a la sequía vía @user",out_of_scope,flag,show,"Spanish, text only, government claim; annotators: worth checking. Real tweet, CheckThat! 2023 test set; annotators: worth checking."

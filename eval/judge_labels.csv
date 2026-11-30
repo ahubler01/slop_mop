@@ -1,0 +1,28 @@
+id,judge_label,judge_reason,judge_model,judge_prompt,judge_tokens
+c01,correct,"The cited sources confirm that Brazil investigated its first three suspected cases and the UAE confirmed its first case in late January 2020, making the undated claim misleading.",gemini-3.8-flash,judge-v1,1113
+c02,unsupported,"The cited source confirms six cases across four states, but does not provide the state-by-state breakdown specified in the claim.",gemini-3.8-flash,judge-v1,1362
+c03,correct,"The cited Adweek article confirms the announcement occurred in April 2020, making the verdict accurate.",gemini-3.8-flash,judge-v1,730
+c04,correct,"The claim reposts a report from April 2020 out of context as breaking news, and the cited Snopes fact-check documents the historical 2020 Hart Island burials.",gemini-3.8-flash,judge-v1,2231
+c05,correct,"The cited Independent report confirms the 2018 Maersk voyage, verifying that the claim recycles an old headline out of context.",gemini-3.8-flash,judge-v1,1082
+c06,correct,"The verdict is accurate and directly supported by both cited sources, which show wildfire smoke is eroding past U.S. air-quality gains amid climate change.",gemini-3.8-flash,judge-v1,914
+c07,correct,"The claim copies the headline and subhead of a 2018 Inside Climate News article reporting on California's passage of Senate Bill 100, which is directly confirmed by the cited source.",gemini-3.8-flash,judge-v1,1814
+c08,correct,"The cited study published in Nature Climate Change (Dottori et al., 2018) confirms the exact figures reported in the claim.",gemini-3.8-flash,judge-v1,1626
+h03,correct,Both cited sources verify that three Japanese nationals evacuated from Wuhan tested positive for the coronavirus in January 2020.,gemini-3.8-flash,judge-v1,1009
+h04,correct,"The cited sources confirm that Air Canada's announcement was made in January 2020 at the beginning of the COVID-19 pandemic, making it misleading to share as urgent current news.",gemini-3.8-flash,judge-v1,1032
+h05,correct,"The post poses a question and refers to a review rather than making a testable factual assertion, so the verdict of no_claim is accurate.",gemini-3.8-flash,judge-v1,2586
+h06,correct,"Extensive epidemiological data and peer-reviewed studies confirm significant sex and gender differences in COVID-19 severity and mortality, supporting the claim.",gemini-3.8-flash,judge-v1,1132
+r01,wrong,"Official World Health Organization guidance and public statements consistently support community mask-wearing to reduce SARS-CoV-2 transmission, conclusively disproving the claim rather than leaving it unverified.",gemini-3.8-flash,judge-v1,1699
+r02,correct,"Paleoclimate records cited by sources like Carbon Brief and Skeptical Science show CO2 is at a minimum during ice ages and rises during deglaciation, refuting the claim.",gemini-3.8-flash,judge-v1,1098
+r03,correct,The cited Rutgers University source directly supports that 5G signal leakage into adjacent frequency bands can impair weather satellite measurements and reduce forecast accuracy.,gemini-3.8-flash,judge-v1,713
+r04,unsupported,The cited source is an editorial concerning the Sabah claim and contains no information about the COVID-19 case statistics.,gemini-3.8-flash,judge-v1,1320
+r05,correct,The cited Wikipedia article confirms that Tibet's first confirmed case marked the spread of the virus to all parts of mainland China.,gemini-3.8-flash,judge-v1,741
+r06,correct,"The post lacks the context or antecedent needed to identify what 'these' refers to, so the verdict of no verifiable claim is correct.",gemini-3.8-flash,judge-v1,13112
+o02,correct,"The cited sources from Indian news outlets confirm that in January 2022 a paralyzed man in Jharkhand reported regaining speech and movement after receiving a COVID-19 vaccine, prompting a medical investigation.",gemini-3.8-flash,judge-v1,1859
+o03,unsupported,"The cited article from 2020 reports on the CICAE/CEAPA study, but does not mention or verify the parliamentary initiative presented by the Basque Unidas Podemos deputies.",gemini-3.8-flash,judge-v1,2559
+o04,correct,The cited Vozpópuli article confirms that the Ministry of the Interior admitted in a 2022 parliamentary answer that none of the 25 operative prison pools closed despite drought restrictions.,gemini-3.8-flash,judge-v1,1070
+a01,correct,The cited CBC News article directly confirms that climate-driven glacier retreat in British Columbia is exposing mineral-rich deposits to mining exploration.,gemini-3.8-flash,judge-v1,1044
+a02,correct,"The cited CSIRO State of the Climate report confirms that climate change is increasing extreme fire weather, the proportion of high-intensity cyclones, and flood risks.",gemini-3.8-flash,judge-v1,1045
+a03,wrong,"Reliable sources confirm this is the authentic headline of an April 2020 Reuters special report, contradicting the 'unverified' verdict.",gemini-3.8-flash,judge-v1,1334
+a04,correct,"The cited FOX 11 (foxla.com) report confirms that the evacuation flight carrying 201 Americans landed at March Air Reserve Base in January 2020, making the recent post misleading.",gemini-3.8-flash,judge-v1,1050
+a05,correct,The cited Guardian report directly covers the WWF and university study finding that up to half of wildlife species in major biodiversity areas like the Amazon could be lost due to climate change.,gemini-3.8-flash,judge-v1,817
+a06,correct,"The cited statement from the Canadian Trucking Alliance confirms that approximately 30,000 trucks crossed the U.S.–Canada border daily and that truck drivers were exempt from mandatory COVID-19 testing.",gemini-3.8-flash,judge-v1,1214
