@@ -122,6 +122,29 @@ def quality(logs: pd.DataFrame, freq: str = "h") -> pd.DataFrame:
     return long.dropna()
 
 
+def quality_by_period(logs: pd.DataFrame, max_periods: int = 14) -> tuple[pd.DataFrame, str]:
+    """The two quality signals the Monitoring tab charts, one row per period.
+
+    Per day, or per hour when every request is from the same day. Columns: time,
+    posts, review (share sent to review), rated (posts with a 👍/👎), thumbs_down
+    (share 👎 of rated, NaN when nothing was rated). Returns (table, "D" or "h").
+    """
+    columns = ["time", "posts", "review", "rated", "thumbs_down"]
+    if logs.empty:
+        return pd.DataFrame(columns=columns), "D"
+    freq = "h" if logs["timestamp"].dt.date.nunique() == 1 else "D"
+    df = logs.set_index("timestamp")
+    feedback = pd.to_numeric(df["feedback"], errors="coerce")   # pd.NA (nothing rated) -> NaN
+    grouped = pd.DataFrame({
+        "posts": df["review"].resample(freq).size(),
+        "review": df["review"].astype(float).resample(freq).mean(),
+        "rated": feedback.notna().resample(freq).sum(),
+        "thumbs_down": (feedback < 0).astype(float).where(feedback.notna()).resample(freq).mean(),
+    })
+    grouped = grouped[grouped["posts"] > 0].tail(max_periods)
+    return grouped.reset_index(names="time")[columns], freq
+
+
 def summary(logs: pd.DataFrame) -> pd.DataFrame:
     if logs.empty:
         return pd.DataFrame({"metric": ["requests"], "value": [0]})
