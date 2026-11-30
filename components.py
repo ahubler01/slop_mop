@@ -88,3 +88,23 @@ def text_features(text: str) -> dict[str, float]:
         "n_hashtags": float(text.count("#")),
         "n_emoji": float(len(EMOJI.findall(text))),
     }
+
+
+NUMBER = re.compile(r"\d[\d,.]*%?")
+
+CLAIM_FEATURES = ["n_words", "share_caps", "n_numbers", "n_mentions", "n_hashtags", "n_emoji", "has_question"]
+
+
+def claim_features(text: str) -> dict[str, float]:
+    """Cheap signals of a factual claim: figures, sources (@mentions), length. One number per idea."""
+    words = text.split()
+    letters = [c for c in text if c.isalpha()]
+    return {
+        "n_words": float(len(words)),
+        "share_caps": sum(c.isupper() for c in letters) / len(letters) if letters else 0.0,
+        "n_numbers": float(len(NUMBER.findall(text))),                     # "5 charged", "$722 million", "40%"
+        "n_mentions": float(text.count("@")),                              # cites or tags someone
+        "n_hashtags": float(text.count("#")),
+        "n_emoji": float(len(EMOJI.findall(text))),
+        "has_question": float("?" in text),
+    }

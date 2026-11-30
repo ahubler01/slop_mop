@@ -28,15 +28,15 @@ RESULTS = ROOT / "eval" / "results.csv"
 
 
 def is_correct(case: dict, result: dict) -> bool | None:
-    """`expected` is a decision (show / blur / hide) or a label (brainrot / good).
+    """`expected` is a decision (show / blur / hide) or a label (flag / good).
 
-    A brainrot post is handled correctly if it is not shown as is; a good post
-    if it is not hidden (a blur costs the user a glance, not the post).
+    A flag post (a claim worth checking or a disturbing image) is handled correctly
+    if it is not shown as is; a good post if it is not hidden (a blur costs the user a glance, not the post).
     """
     expected, got = case["expected"].strip().lower(), result["outputs"]["fusion"]["decision"]
     if expected in {"show", "blur", "hide"}:
         return got == expected
-    if expected == "brainrot":
+    if expected == "flag":
         return got != "show"
     if expected == "good":
         return got != "hide"

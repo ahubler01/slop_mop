@@ -7,18 +7,30 @@
     @media (prefers-color-scheme: dark) { body { color: #e7e9ea; background: #15202b; } }
     h1 { margin: 0 0 10px; font-size: 15px; }
     label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: pointer; }
-    #server { margin-bottom: 10px; }
+    #server { margin-bottom: 6px; }
+    #server-form { display: flex; gap: 6px; margin-bottom: 10px; }
+    #server-url { flex: 1; min-width: 0; padding: 3px 6px; font: 12px ui-monospace, monospace; }
     .ok { color: #00ba7c; } .bad { color: #f4212e; }
     table { width: 100%; border-collapse: collapse; }
     td { padding: 2px 0; } td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
     .hint { margin-top: 10px; color: #71767b; font-size: 12px; }
+    h2 { margin: 14px 0 4px; font-size: 13px; }
+    #policy th { text-align: right; font-weight: 600; color: #71767b; font-size: 11px; }
+    #policy th:first-child { text-align: left; }
   </style>
 </head>
 <body>
   <h1>Slop Mop</h1>
   <label><input type="checkbox" id="enabled"> Filter my X feed</label>
   <div id="server">Server: checking…</div>
+  <form id="server-form">
+    <input id="server-url" type="url" placeholder="http://127.0.0.1:8765" spellcheck="false">
+    <button type="submit">Save</button>
+  </form>
   <table id="stats"></table>
+  <h2>Learning</h2>
+  <table id="policy"></table>
+  <div class="hint" id="guard"></div>
   <div class="hint" id="hint"></div>
   <script src="popup.js"></script>
 </body>

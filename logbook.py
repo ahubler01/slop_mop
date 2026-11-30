@@ -50,6 +50,10 @@ def _feedback_file() -> Path:
     return LOG_DIR / f"feedback-{_run_id}.jsonl"
 
 
+def _events_file() -> Path:
+    return LOG_DIR / f"events-{_run_id}.jsonl"
+
+
 def start() -> str:
     """Start pushing logs to HF_LOG_REPO, if it is set. Returns where logs go."""
     global _scheduler
@@ -100,11 +104,21 @@ def log_request(record: dict) -> dict:
     return record
 
 
-def log_feedback(request_id: str, value: int) -> None:
-    """value: +1 for 👍, -1 for 👎. The latest feedback for a request wins."""
+def log_feedback(request_id: str, value: int, **extra) -> None:
+    """value: +1 for 👍, -1 for 👎, 0 to take an answer back. The latest feedback for a request wins.
+
+    `extra` holds our own fields: `label` ("slop" / "wanted" / "none"), `source`
+    (where the answer came from) and `reward` (what the bandit learned from it).
+    """
     _append(_feedback_file(), {
-        "id": request_id, "timestamp": datetime.now(timezone.utc).isoformat(), "feedback": int(value),
+        "id": request_id, "timestamp": datetime.now(timezone.utc).isoformat(), "feedback": int(value), **extra,
     })
+
+
+def log_event(request_id: str, kind: str, **extra) -> None:
+    """Something that is not an answer: `reveal` (clicked Show), `dismiss` (closed the question),
+    or `factcheck` (the agent's verdict, tokens and cost, when it ran in the background)."""
+    _append(_events_file(), {"id": request_id, "timestamp": datetime.now(timezone.utc).isoformat(), "kind": kind, **extra})
 
 
 def _read(pattern: str) -> list[dict]:
@@ -131,5 +145,23 @@ def load() -> pd.DataFrame:
         requests["feedback"] = pd.NA
     else:
         latest = feedback.sort_values("timestamp").groupby("id")["feedback"].last()
-        requests["feedback"] = requests["id"].map(latest)
+        requests["feedback"] = requests["id"].map(latest).replace(0, pd.NA)   # 0 = answer taken back
     return requests.sort_values("timestamp").reset_index(drop=True)
+
+
+def _frame(pattern: str) -> pd.DataFrame:
+    rows = pd.DataFrame(_read(pattern))
+    if rows.empty:
+        return rows
+    rows["timestamp"] = pd.to_datetime(rows["timestamp"], utc=True, format="ISO8601")
+    return rows.drop_duplicates().sort_values("timestamp").reset_index(drop=True)
+
+
+def load_feedback() -> pd.DataFrame:
+    """Every feedback line, oldest first (load() keeps only the latest value per request)."""
+    return _frame("feedback-*.jsonl")
+
+
+def load_events() -> pd.DataFrame:
+    """Every event line (reveal, dismiss), oldest first."""
+    return _frame("events-*.jsonl")

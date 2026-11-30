@@ -1,0 +1,15 @@
+,,seconds lost / post,seconds lost / post,last 1000 posts,last 1000 posts
+,,mean,std,mean,std
+user,policy,,,,
+average,fixed band (train.py),1.221,0.049,1.265,0.066
+average,first bandit (biased reward),1.32,0.067,1.303,0.086
+average,bandit (this design),1.222,0.049,1.175,0.087
+average,best arm in hindsight (more-warnings),1.149,0.048,1.211,0.088
+wants more warnings,fixed band (train.py),1.703,0.077,1.721,0.119
+wants more warnings,first bandit (biased reward),1.729,0.142,1.624,0.133
+wants more warnings,bandit (this design),1.605,0.013,1.545,0.106
+wants more warnings,best arm in hindsight (more-warnings),1.457,0.054,1.422,0.078
+wants fewer warnings,fixed band (train.py),0.853,0.044,0.842,0.047
+wants fewer warnings,first bandit (biased reward),0.898,0.04,0.843,0.076
+wants fewer warnings,bandit (this design),0.817,0.03,0.788,0.058
+wants fewer warnings,best arm in hindsight (fewest-warnings),0.624,0.032,0.582,0.028
