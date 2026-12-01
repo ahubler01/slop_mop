@@ -291,7 +291,7 @@ The trained thresholds fit the average annotator, while some users want more war
 | more-warnings      | 0.12      | 0.88      | 49                |
 | most-warnings      | 0.10      | 0.78      | 25                |
 
-When the user answers "slop" or "I wanted this", the bandit updates its posterior over that user's calibration curve, P(slop | score) = sigmoid(a + b x logit(q(score))), with q the annotators' curve on the validation posts. For each draw, it computes every arm's expected seconds lost with the same costs as above, and Thompson sampling plays the cheapest. The user then sees more or fewer warnings, and the Monitoring tab plots the share of each arm.
+When the user answers "slop" or "I wanted this", the bandit updates its posterior over that user's calibration curve, P(slop | score) = sigmoid(a + b x logit(q(score))), with q the annotators' curve on the validation posts. For each draw, it computes every arm's expected seconds lost with the same costs as above, and Thompson sampling plays the cheapest. The user then sees more or fewer warnings, and the Monitoring tab shows how likely each arm is to be picked next.
 
 The reward is the time the decision saved under the user's label, scaled as 1 - seconds lost / 20. What it could reward by accident was the main design problem. Users open hidden posts they suspect they wanted far more often than slop, so answers after a Show click lean toward "wanted", and a bandit trained on them learns to hide less. Our first version did exactly this and lost time against the fixed band (1.320 against 1.221 seconds per post for the average simulated user). Answers are therefore treated by source:
 

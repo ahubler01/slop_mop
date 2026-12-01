@@ -10,8 +10,6 @@ Shared by train.py (to choose the band on validation posts) and pipeline.py
     p >= t_high           -> hide
 """
 
-import math
-
 import numpy as np
 import pandas as pd
 
@@ -83,13 +81,3 @@ def bootstrap_minutes_saved(decisions, reference, flagged, n_boot=2000, seed=0):
         lost = [seconds_per_post(outcome_counts(d[i], flagged[i])) for d in (reference, decisions)]
         saved.append((lost[0] - lost[1]) * config.POSTS_PER_DAY / 60)
     return tuple(np.percentile(saved, [2.5, 97.5]))
-
-
-def wilson(k, n, z=1.96):
-    """95% Wilson interval for a proportion k/n."""
-    if n == 0:
-        return (math.nan, math.nan)
-    p = k / n
-    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
-    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return (centre - half, centre + half)

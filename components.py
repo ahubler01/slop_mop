@@ -5,7 +5,7 @@ the same way in training and in the app.
 - CLIP: one frozen encoder for both images and text. Nothing in it is trained;
   we only fit small logistic regressions on top of its embeddings.
 - as_served_by_x: what X does to an uploaded image (resize, re-encode as JPEG).
-- text_features: one simple feature per idea of what makes a post bait.
+- claim_features: cheap text signals of a factual claim (figures, @mentions, length).
 """
 
 import io
@@ -67,29 +67,6 @@ def embed_texts(texts, batch=256) -> np.ndarray:
 
 
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
-SECOND_PERSON = re.compile(r"\b(you|your|you're|you'll|yours)\b", re.I)
-TEASER = re.compile(r"\b(this|these|here's|why|what|how|when|who)\b", re.I)
-
-TEXT_FEATURES = ["n_words", "share_caps", "n_punct", "starts_with_number", "second_person",
-                 "teaser_words", "n_hashtags", "n_emoji"]
-
-
-def text_features(text: str) -> dict[str, float]:
-    """One number per idea. Kept simple so each coefficient can be read as a reason."""
-    words = text.split()
-    letters = [c for c in text if c.isalpha()]
-    return {
-        "n_words": float(len(words)),                                                      # short teasers
-        "share_caps": sum(c.isupper() for c in letters) / len(letters) if letters else 0.0,  # SHOUTING
-        "n_punct": float(text.count("!") + text.count("?")),                               # !!! and ???
-        "starts_with_number": float(bool(re.match(r"^\s*\d+", text))),                     # "17 things..."
-        "second_person": float(len(SECOND_PERSON.findall(text))),                          # "you won't believe"
-        "teaser_words": float(len(TEASER.findall(text))),                                  # "this is why"
-        "n_hashtags": float(text.count("#")),
-        "n_emoji": float(len(EMOJI.findall(text))),
-    }
-
-
 NUMBER = re.compile(r"\d[\d,.]*%?")
 
 CLAIM_FEATURES = ["n_words", "share_caps", "n_numbers", "n_mentions", "n_hashtags", "n_emoji", "has_question"]

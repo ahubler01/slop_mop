@@ -37,7 +37,7 @@ if spaces is not None:
         return torch.cuda.is_available()
 
 env.load_env()
-LOG_TARGET = logbook.start()
+logbook.start()
 
 TITLE = "Slop Mop"
 SUBTITLE = "Warns you before you see an unchecked claim or a disturbing image on X."
