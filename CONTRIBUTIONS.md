@@ -6,11 +6,11 @@
 
 | First name | GitHub username | Main areas |
 |---|---|---|
-| | | |
-| | | |
-| | | |
-| | | |
-| | | |
+| Armand | ahubler01 | |
+| James | jhaunso | Evaluation |
+| Samer | | |
+| Juan | | |
+| Leopoldo | lsirolliieu2022 | Presentation |
 
 ## Log
 
@@ -18,4 +18,6 @@
 
 | Date | Who | What |
 |---|---|---|
-| | | |
+| 2026-11-30 | Armand | First push of the product code |
+| 2026-11-30 | James | Evaluation: 32 cases, drift reference and shifted sets, fact-check labels, LLM judge, alert thresholds |
+| 2026-12-01 | Leopoldo | Presentation slides (built with Claude) |
