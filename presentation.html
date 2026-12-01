@@ -112,6 +112,19 @@ aside.speaker { display: none; }
 .pill { display: inline-flex; align-items: center; font-family: var(--display); font-weight: 700; border-radius: 999px; padding: 6px 18px; font-size: 24px; }
 .pill.show { background: var(--show); color: #fff; } .pill.warn { background: var(--warn); color: var(--ink); } .pill.hide { background: var(--hide); color: var(--ink); } .pill.agent { background: var(--agent); color: var(--ink); }
 
+/* ---------- real screenshots from x.com ---------- */
+.shot { display: block; border-radius: 14px; border: 1px solid var(--line-d); background: #000; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.light .shot, .white .shot { border-color: #C9C3B6; box-shadow: 0 18px 50px rgba(11,13,18,.18); }
+.shot-cap { font-family: var(--mono); font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-top: 10px; }
+.dark .shot-cap { color: #7D8594; }
+.browser { position: absolute; right: 90px; top: 150px; width: 900px; border-radius: 16px; overflow: hidden; background: #000; border: 1px solid #2A3140; box-shadow: 0 40px 100px rgba(0,0,0,.6); }
+.browser .tabbar { height: 44px; background: #1B1F27; display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.browser .tabbar i { width: 13px; height: 13px; border-radius: 50%; background: #3A4152; display: block; }
+.browser .tabbar span { margin-left: 18px; font-family: var(--mono); font-size: 15px; color: #8C93A0; background: #0B0D12; border-radius: 8px; padding: 5px 14px; }
+.browser img { display: block; width: 100%; }
+.drow { display: grid; grid-template-columns: 110px 1fr; gap: 22px; align-items: center; }
+.drow .dd { font-size: 23px; line-height: 1.4; color: var(--soft); }
+
 /* ---------- cover ---------- */
 .cover-title { font-family: var(--display); font-size: 200px; font-weight: 700; line-height: .86; letter-spacing: -0.05em; }
 .cover-title em { font-style: normal; color: var(--agent-l); }
@@ -180,6 +193,8 @@ aside.speaker { display: none; }
 .stat .l { font-size: 24px; color: var(--soft); margin-top: 10px; line-height: 1.4; }
 .dark .stat .l { color: var(--on-soft); }
 .hot .stat .l { color: #3A120A; }
+.stat.sm .n { font-size: 76px; }
+.stat.sm .l { font-size: 21px; margin-top: 6px; }
 
 .stack { display: flex; height: 92px; border-radius: 12px; overflow: hidden; }
 .stack > div { display: flex; flex-direction: column; justify-content: center; padding: 0 18px; gap: 2px; min-width: 0; }
@@ -202,97 +217,77 @@ aside.speaker { display: none; }
 
 <!-- 1 · COVER -->
 <section class="slide dark" data-section="Introduction" data-tone="dark">
-  <div class="phone fade" style="--d:2">
-    <div class="bar"><span>For you</span><span class="mono" style="font-size:15px; color:#6F7786">SLOP MOP ON</span></div>
-    <div class="post a" style="--d:3">
-      <div class="who"><i></i>Lena Ortiz <span>@lena_runs</span></div>
-      <p class="txt">Rainy 10k this morning. Legs are done, coffee is next.</p>
+  <div class="fade" style="--d:2; position:absolute; right:110px; top:150px; width:860px;">
+    <div class="browser" style="position:relative; right:auto; top:auto;">
+      <div class="tabbar"><i></i><i></i><i></i><span>x.com/home</span></div>
+      <img src="presentation_assets/x-feed.png" alt="Screenshot of the X home feed in Chrome with Slop Mop on: two posts are blurred under a bar reading Warning, Claim worth checking, at 41% and 72%">
     </div>
-    <div class="post a" style="--d:5">
-      <div class="blurwrap blurin" style="--d:5">
-        <div class="who"><i></i>Breaking Now <span>@brk_now</span></div>
-        <p class="txt">BREAKING: government to ban all cash payments from January, leaked memo shows</p>
-      </div>
-      <div class="veil fade" style="--d:9"><span class="tag" style="background:var(--warn); color:var(--ink)">Warning</span><p class="why">It makes a factual claim worth checking</p><span class="btn" style="color:var(--warn)">Show post</span></div>
-    </div>
-    <div class="post hidden-post a" style="--d:7">
-      <div class="hidebar"><span class="dot"></span>Hidden · fact-check running</div>
-      <p class="mono" style="font-size:15px; color:#7D8594">Gemini + Google Search · usually ~16 s</p>
-    </div>
-    <div class="post a" style="--d:9">
-      <div class="blurwrap" style="filter:blur(12px)"><div class="media"></div></div>
-      <div class="veil"><span class="tag" style="background:var(--hide); color:var(--ink)">Warning</span><p class="why">The image may be disturbing</p></div>
-    </div>
-    <div class="post a" style="--d:11">
-      <div class="who"><i></i>Marco B. <span>@marcob</span></div>
-      <p class="txt">Finally finished the bookshelf. Only two screws left over.</p>
-    </div>
+    <p class="shot-cap">Team X feed, extension on · screenshot, 1 Dec 2026</p>
   </div>
-  <div class="pad" style="justify-content:center; gap:34px; right:860px;">
+  <div class="pad" style="justify-content:center; gap:34px; right:1060px;">
     <p class="kicker a" style="--d:0">Designing AI Systems · Group project</p>
     <h1 class="cover-title a" style="--d:1">Slop<br><em>Mop</em></h1>
-    <p class="lede a" style="--d:2; font-size:33px; max-width:860px">A warning before claims worth checking and disturbing images reach your X feed.</p>
+    <p class="lede a" style="--d:2; font-size:31px; max-width:700px">Warnings on claims worth checking and on disturbing images in the X feed, before the post is read</p>
     <p class="mono a" style="--d:3; font-size:20px; letter-spacing:.1em; color:#6F7786">ARMAND · SAMER · JUAN · JAMES · LEOPOLDO</p>
   </div>
-  <aside class="speaker">Slop Mop runs on your X feed. For every post, before it reaches the screen, it decides to show it, warn on it, or hide it. A normal post goes through. A claim worth checking gets blurred with the reason. The strongest claims are hidden and sent to a fact-check agent. And a disturbing image always gets at least a warning.</aside>
+  <aside class="speaker">Slop Mop runs on the X feed. Before a post reaches the screen, it decides whether to show it, warn on it or hide it. The screenshot is our own feed on 1 December, with two posts blurred because they make a claim worth checking. A normal post goes through untouched. The strongest claims are hidden and sent to a fact-check agent, and a disturbing image always gets at least a warning.</aside>
 </section>
 
 <!-- 2 · PIVOT -->
-<section class="slide dark" data-section="Why we changed course" data-tone="dark">
+<section class="slide dark" data-section="Change of scope" data-tone="dark">
   <div class="pad">
     <div class="head">
-      <p class="kicker a" style="--d:0"><span class="num">01</span>Why we changed course</p>
-      <h2 class="h a" style="--d:1">We switched on our first filter. It <span class="x">hid 14 of 15 posts</span>.</h2>
+      <p class="kicker a" style="--d:0"><span class="num">01</span>Change of scope</p>
+      <h2 class="h a" style="--d:1">The first prototype <span class="x">hid 14 of the 15 posts</span> on the team feed</h2>
     </div>
     <div style="display:flex; gap:80px; align-items:flex-start;" class="grow">
       <div style="display:flex; flex-direction:column; gap:18px;">
         <div class="tiles" id="pivotTiles"></div>
-        <p class="cap fade" style="--d:5">Our own feed · 28 November 2026 · ▶ = video thumbnail</p>
+        <p class="cap fade" style="--d:5">Team X feed · 28 Nov 2026 · ▶ = video thumbnail</p>
       </div>
       <div style="display:flex; flex-direction:column; gap:26px; flex:1;">
-        <p class="lede a" style="--d:3">The clickbait and AI-image prototype took most video thumbnails for AI images. So we changed what the product protects you from:</p>
+        <p class="lede a" style="--d:3">Cause: video thumbnails misread as AI images by the clickbait and AI-image prototype. New scope: two harms that occur before the reader can react</p>
         <div class="two-cards">
-          <div class="bigcard a" style="--d:4; border-top:6px solid var(--warn)"><p class="t">Claims worth checking</p><p class="d">A factual claim you might believe before anyone has checked it.</p></div>
-          <div class="bigcard a" style="--d:5; border-top:6px solid var(--hide)"><p class="t">Disturbing images</p><p class="d">Violent, showing self-harm, or shocking.</p></div>
+          <div class="bigcard a" style="--d:4; border-top:6px solid var(--warn)"><p class="t">Claims worth checking</p><p class="d">A claim worth checking is a factual statement that a reader may believe before anyone has verified it.</p></div>
+          <div class="bigcard a" style="--d:5; border-top:6px solid var(--hide)"><p class="t">Disturbing images</p><p class="d">A disturbing image is an image that shows violence, self-harm or shocking content.</p></div>
         </div>
-        <p class="note-small a" style="--d:6">X has tools for both, but they come late: Community Notes arrive after a post has spread, and sensitive-media labels only appear when the uploader sets them.</p>
+        <p class="note-small a" style="--d:6">Existing X tools, both late: Community Notes, added after a post has spread, and sensitive-media labels, applied only by the uploader</p>
       </div>
     </div>
   </div>
-  <aside class="speaker">We tested our first idea on ourselves, and it failed: it hid 14 of the 15 posts on our feed, mostly video thumbnails it took for AI images. So we changed what the product protects you from. Not clickbait in general, but the two things that do harm before you can react: a claim you believe before it is checked, and an image you can’t unsee. X’s own tools for both arrive too late.</aside>
+  <aside class="speaker">We tested our first idea on our own feeds on 28 November, and it failed. It hid 14 of the 15 posts, mostly video thumbnails that it took for AI images. We therefore narrowed the product to two things that do harm before the reader can react: a claim that is believed before anyone checks it, and an image that cannot be unseen. X has tools for both, but Community Notes arrive once the post has already spread, and the sensitive-media label depends on the uploader setting it.</aside>
 </section>
 
 <!-- 3 · DECISION -->
-<section class="slide light" data-section="The decision" data-tone="light">
+<section class="slide light" data-section="Decision and costs" data-tone="light">
   <div class="pad">
     <div class="head">
-      <p class="kicker a" style="--d:0"><span class="num">02</span>The decision</p>
-      <h2 class="h a" style="--d:1">Every post: <span class="s">show</span>, <span class="w">warn</span> or <span class="x">hide</span>. Priced in seconds.</h2>
+      <p class="kicker a" style="--d:0"><span class="num">02</span>Decision and costs</p>
+      <h2 class="h a" style="--d:1">Each post is <span class="s">shown</span>, <span class="w">warned</span> or <span class="x">hidden</span>, with each error priced in seconds</h2>
     </div>
     <div style="display:flex; gap:64px; align-items:flex-start;">
-      <div style="display:flex; flex-direction:column; gap:18px; width:820px;">
-        <div class="post a" style="--d:2"><div style="display:flex; justify-content:space-between; align-items:center"><div class="who"><i></i>Neighbourhood Café <span>@corner_cafe</span></div><span class="pill show">Show</span></div><p class="txt">New autumn menu is out. Pumpkin bread is back!</p></div>
-        <div class="post a" style="--d:3">
-          <div class="blurwrap blurin" style="--d:3"><div class="who"><i></i>Daily Truths <span>@daily_truths</span></div><p class="txt">Scientists confirm the vaccine changes your DNA within 48 hours</p></div>
-          <div class="veil fade" style="--d:8; flex-direction:row; gap:20px"><span class="pill warn">Warn</span><p class="why">Blurred with the reason. One click to open.</p></div>
-        </div>
-        <div class="post hidden-post a" style="--d:4"><div style="display:flex; justify-content:space-between; align-items:center"><div class="hidebar"><span class="dot"></span>Hidden · sent to the fact-check agent</div><span class="pill hide">Hide</span></div><p class="mono" style="font-size:16px; color:var(--faint)">False or misleading: stays hidden · unverified: becomes a warning · supported: shown</p></div>
-        <p class="note-small a" style="--d:6">Baseline: X mute words. 12 phrases a careful user would mute (“breaking”, “shocking”, “graphic”, “leaked”, “hoax”, “wake up”…).</p>
+      <div style="display:flex; flex-direction:column; gap:26px; width:820px;">
+        <div class="drow a" style="--d:2"><span class="pill show" style="justify-content:center">Show</span><p class="dd">Post left unchanged in the feed</p></div>
+        <div class="drow a" style="--d:3; align-items:start"><span class="pill warn" style="justify-content:center; margin-top:6px">Warn</span>
+          <div><img class="shot" src="presentation_assets/x-warn-72.png" alt="Screenshot of a Slop Mop warning bar on X: Warning 72%, Claim worth checking, Trump Accounts sign-ups, image backs a claim, with a Show button" style="width:688px"><p class="dd" style="margin-top:10px">Blurred post with the reason, opened in one click</p></div></div>
+        <div class="drow a" style="--d:4; align-items:start"><span class="pill hide" style="justify-content:center; margin-top:2px">Hide</span>
+          <div><p class="dd">Post removed from the feed and sent to the fact-check agent</p><p class="mono" style="font-size:16px; color:var(--faint); margin-top:6px">False or misleading: kept hidden · unverified: turned into a warning · supported: shown</p></div></div>
+        <p class="note-small a" style="--d:6">Baseline: X mute words, 12 phrases a careful user would mute (“breaking”, “shocking”, “graphic”, “leaked”, “hoax”, “wake up”…)</p>
       </div>
       <div class="receipt a" style="--d:5">
-        <p class="rt">The cost of a mistake</p>
-        <p class="rs">PAID IN SECONDS OF YOUR ATTENTION</p>
+        <p class="rt">Cost of each error</p>
+        <p class="rs">IN SECONDS OF USER ATTENTION</p>
         <div style="margin-top:18px">
-          <div class="rrow"><span>Claim or disturbing image shown bare</span><b style="color:var(--hide)">10 s</b></div>
-          <div class="rrow"><span>Wanted post hidden: you never notice, you trust the filter less</span><b style="color:var(--hide)">20 s</b></div>
+          <div class="rrow"><span>Claim or disturbing image shown without warning</span><b style="color:var(--hide)">10 s</b></div>
+          <div class="rrow"><span>Wanted post hidden: unnoticed, and a loss of trust in the filter</span><b style="color:var(--hide)">20 s</b></div>
           <div class="rrow"><span>Any post warned: one glance</span><b style="color:var(--warn-d)">1.5 s</b></div>
-          <div class="rrow"><span>Correct show, correct hide</span><b>0 s</b></div>
+          <div class="rrow"><span>Correct show or correct hide</span><b>0 s</b></div>
         </div>
-        <div class="rtot"><span>300 POSTS A DAY</span><span>NO € VALUE, ON PURPOSE</span></div>
+        <div class="rtot"><span>300 POSTS A DAY</span><span>NO € VALUE BY DESIGN</span></div>
       </div>
     </div>
   </div>
-  <aside class="speaker">For each post, the product makes one of three decisions: show it, warn on it, or hide it and send it to a fact-check agent. We measure success only in the user’s time. A wanted post hidden is the most expensive mistake, 20 seconds, because the user rarely notices it and each one costs trust. We deliberately put no money value on that time: an hourly rate would be one more assumption and wouldn’t change a single threshold. The baseline is X’s mute words.</aside>
+  <aside class="speaker">For each post, the product makes one of three decisions. It shows the post, blurs it under a warning like the real one on the left, or hides it and sends it to a fact-check agent. We measure success only in the user’s time. Hiding a wanted post is the most expensive mistake at 20 seconds, since the user rarely notices it and each one costs some trust in the filter. We deliberately put no money value on that time, because an hourly rate would be one more assumption and would not move a single threshold. The baseline is the mute-word list that X already offers.</aside>
 </section>
 
 <!-- 4 · PIPELINE -->
@@ -300,7 +295,7 @@ aside.speaker { display: none; }
   <div class="pad" style="gap:30px">
     <div class="head">
       <p class="kicker a" style="--d:0"><span class="num">03</span>Architecture</p>
-      <h2 class="h a" style="--d:1">Three components. One post in, one decision out.</h2>
+      <h2 class="h a" style="--d:1">Three components turn one post into one decision</h2>
     </div>
     <div class="pipe">
       <svg width="1680" height="560" viewBox="0 0 1680 560" style="position:absolute; inset:0" aria-label="Arrows connecting the pipeline nodes">
@@ -316,28 +311,28 @@ aside.speaker { display: none; }
           <path d="M480 320 C480 420, 1000 440, 1240 300" stroke="#FFB020"/>
         </g>
       </svg>
-      <div class="node n-dark a" style="--d:2; left:0; top:90px; width:250px;"><p class="nk" style="color:#7D8594">INPUT</p><p class="nt">X post</p><p class="nd">Extension holds it (8 s max). Image re-encoded as X serves it</p></div>
+      <div class="node n-dark a" style="--d:2; left:0; top:90px; width:250px;"><p class="nk" style="color:#7D8594">INPUT</p><p class="nt">X post</p><p class="nd">Post held by the extension (8 s max), image re-encoded as served by X</p></div>
       <div class="node n-light a" style="--d:3; left:320px; top:60px; width:320px;"><p class="nk" style="color:var(--hide)">1 · VISION</p><p class="nt">Frozen CLIP + probes</p><p class="nd">P(claim | image)<br>P(disturbing image)<br>P(claim | text)</p></div>
-      <div class="node n-light a" style="--d:4; left:710px; top:60px; width:320px;"><p class="nk" style="color:var(--hide)">2 · TABULAR</p><p class="nt">Fusion</p><p class="nd">Logistic regression on 11 features (8 without an image). Never sees pixels</p></div>
+      <div class="node n-light a" style="--d:4; left:710px; top:60px; width:320px;"><p class="nk" style="color:var(--hide)">2 · TABULAR</p><p class="nt">Fusion</p><p class="nd">Logistic regression on 11 features (8 without an image), no pixel input</p></div>
       <div class="node a" style="--d:5; left:1100px; top:60px; width:280px; background:linear-gradient(90deg, var(--show) 0 18%, var(--warn) 18% 90%, var(--hide) 90%); color:var(--ink)"><p class="nk">COST BAND</p><p class="nt">P(claim)</p><p class="nd" style="color:var(--ink); font-weight:600">show &lt; 0.18 ≤ warn &lt; 0.90 ≤ hide</p></div>
-      <div class="node n-dark a" style="--d:6; left:1450px; top:60px; width:230px; border-color:var(--agent)"><p class="nk" style="color:var(--agent-l)">3 · AGENT</p><p class="nt">Fact-check</p><p class="nd">Gemini + Google Search, on hides only</p></div>
-      <div class="node n-dark a" style="--d:7; left:1080px; top:470px; width:320px; padding:14px 20px; flex-direction:row; align-items:center; gap:14px"><p class="nk" style="color:var(--agent-l)">BANDIT</p><p class="nd">picks this post’s thresholds</p></div>
-      <div class="node a" style="--d:8; left:560px; top:430px; width:360px; padding:14px 20px; background:rgba(255,176,32,.12); border:1px solid var(--warn)"><p class="nd" style="color:var(--warn)">P(disturbing) ≥ 0.72: at least a warning, never sent to the agent</p></div>
+      <div class="node n-dark a" style="--d:6; left:1450px; top:60px; width:230px; border-color:var(--agent)"><p class="nk" style="color:var(--agent-l)">3 · AGENT</p><p class="nt">Fact-check</p><p class="nd">Gemini + Google Search, hidden posts only</p></div>
+      <div class="node n-dark a" style="--d:7; left:1080px; top:470px; width:320px; padding:14px 20px; flex-direction:row; align-items:center; gap:14px"><p class="nk" style="color:var(--agent-l)">BANDIT</p><p class="nd">choice of thresholds for each post</p></div>
+      <div class="node a" style="--d:8; left:560px; top:430px; width:360px; padding:14px 20px; background:rgba(255,176,32,.12); border:1px solid var(--warn)"><p class="nd" style="color:var(--warn)">P(disturbing) ≥ 0.72: at least a warning, no fact-check</p></div>
     </div>
   </div>
-  <aside class="speaker">One request, end to end. The extension holds each new post and sends its text and image to a local server. CLIP embeds both once, and three small probes give three probabilities. These and seven counts from the text are the columns of the fusion model, which never sees pixels, so the probabilities must be calibrated. The output is cut into show, warn or hide by thresholds that a bandit picks. Disturbing images always get a warning. Hidden posts go to a Gemini agent that has to search Google first.</aside>
+  <aside class="speaker">The diagram follows one request from start to end. The extension holds each new post and sends its text and image to a local server. CLIP embeds both once, and three small probes turn the embeddings into three probabilities. These three and seven counts taken from the text are the columns of the fusion model. Since the fusion never sees pixels, the probabilities have to be calibrated. Its output is cut into show, warn or hide by thresholds that a bandit picks for each post. A disturbing image always gets at least a warning, and hidden posts go to a Gemini agent that has to search Google before it answers.</aside>
 </section>
 
 <!-- 5 · EXAMPLES -->
-<section class="slide white" data-section="Three real posts" data-tone="light">
+<section class="slide white" data-section="Three test posts" data-tone="light">
   <div class="pad" style="gap:30px">
     <div class="head">
-      <p class="kicker a" style="--d:0"><span class="num">04</span>Three real test posts</p>
-      <h2 class="h a" style="--d:1">What the scores look like on real tweets.</h2>
+      <p class="kicker a" style="--d:0"><span class="num">04</span>Three test posts</p>
+      <h2 class="h a" style="--d:1">Fused scores separate a hide, a warning and a show on three test posts</h2>
     </div>
     <div style="display:flex; flex-direction:column; gap:34px;" id="examples"></div>
   </div>
-  <aside class="speaker">Here are three posts from the CheckThat test set, none with a face. The first reports a precise event anyone could verify, so the text probe alone is almost certain, and the fusion hides it for the agent. The second is also a checkable claim but a little less sure, so it gets a warning. The last one is a joke about the writer’s own work: both probes give it almost zero, and it’s shown.</aside>
+  <aside class="speaker">These are three posts from the CheckThat test set, none of them with a face. The first reports a precise event that anyone could verify, so the text probe alone is almost certain and the fusion hides it for the agent. The second is also a checkable claim, but the model is a little less sure, so it gets a warning. The last one is a joke about the writer’s own work. Both probes give it almost zero, and it is shown.</aside>
 </section>
 
 <!-- 6 · DATA -->
@@ -345,22 +340,22 @@ aside.speaker { display: none; }
   <div class="pad" style="gap:30px">
     <div class="head">
       <p class="kicker a" style="--d:0"><span class="num">05</span>Data</p>
-      <h2 class="h a" style="--d:1">Trained on public data. <span class="x">Our feed looks different.</span></h2>
+      <h2 class="h a" style="--d:1">Public training data differs from the live X feed <span class="x">in its mix of posts</span></h2>
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px;">
       <div class="bigcard a" style="--d:2"><p class="cap">Claims</p><p class="t">CheckThat! 2023</p><p class="d">3,911 tweets with an image, 35% judged worth checking by annotators</p></div>
-      <div class="bigcard a" style="--d:3"><p class="cap">Disturbing</p><p class="t">UnsafeBench</p><p class="d">4,285 images, 1,185 violent, self-harm or shocking</p></div>
-      <div class="bigcard a" style="--d:4"><p class="cap">Live</p><p class="t">Our own X feed</p><p class="d">281 posts, 28 to 29 Nov. Hashes and scores only</p></div>
+      <div class="bigcard a" style="--d:3"><p class="cap">Disturbing</p><p class="t">UnsafeBench</p><p class="d">4,285 images, of which 1,185 violent, self-harm or shocking</p></div>
+      <div class="bigcard a" style="--d:4"><p class="cap">Live</p><p class="t">Team X feed</p><p class="d">281 posts, 28 to 29 Nov 2026, hashes and scores only</p></div>
     </div>
     <div style="display:flex; gap:64px; align-items:flex-end;" class="grow">
       <div style="flex:1; display:flex; flex-direction:column; gap:14px;">
-        <div style="display:flex; gap:28px; font-size:20px; color:var(--on-soft)" class="fade" style="--d:5"><span><i style="display:inline-block; width:18px; height:18px; border-radius:4px; background:#5A6375; vertical-align:-3px"></i> CheckThat test</span><span><i style="display:inline-block; width:18px; height:18px; border-radius:4px; background:var(--hide); vertical-align:-3px"></i> Our X feed</span></div>
+        <div style="display:flex; gap:28px; font-size:20px; color:var(--on-soft); --d:5" class="fade"><span><i style="display:inline-block; width:18px; height:18px; border-radius:4px; background:#5A6375; vertical-align:-3px"></i> CheckThat test</span><span><i style="display:inline-block; width:18px; height:18px; border-radius:4px; background:var(--hide); vertical-align:-3px"></i> Team X feed</span></div>
         <div id="pairBars" style="display:flex; flex-direction:column; gap:16px;"></div>
       </div>
-      <div class="stat a" style="--d:8; width:420px"><p class="n" style="color:var(--hide-l)">PSI 5.4</p><p class="l">for the share of posts with an image. Far above the 0.25 alert. The shift is in the mix of posts, not in the images.</p></div>
+      <div class="stat a" style="--d:8; width:420px"><p class="n" style="color:var(--hide-l)">PSI 5.4</p><p class="l">for the share of posts with an image, far above the 0.25 alert level, with little drift on the images themselves</p></div>
     </div>
   </div>
-  <aside class="speaker">The claim models learned from CheckThat, the disturbing probe from UnsafeBench, and we checked both against 281 posts from our own feeds. They don’t match: every CheckThat post has an image, while only 43% of ours do, and most of those are video thumbnails. On posts that do have an image, the drift is tiny. So the difference is the mix of posts, not what the images look like. No personal data anywhere: handles, links and IDs are removed, and examples have no faces.</aside>
+  <aside class="speaker">The claim models learned from CheckThat and the disturbing probe from UnsafeBench, and we checked both against 281 posts from our own feeds. The two do not match. Every CheckThat post has an image, while only 43% of ours do, and most of those are video thumbnails. On posts that do have an image, the drift is tiny, so the difference lies in the mix of posts rather than in what the images look like. No personal data is stored anywhere: handles, links and IDs are removed, and the examples have no faces.</aside>
 </section>
 
 <!-- 7 · COMPONENTS -->
@@ -368,53 +363,53 @@ aside.speaker { display: none; }
   <div class="pad" style="gap:34px">
     <div class="head">
       <p class="kicker a" style="--d:0"><span class="num">06</span>Evaluation · components</p>
-      <h2 class="h a" style="--d:1">Text does most of the work. The image adds <span class="s">a little</span>.</h2>
+      <h2 class="h a" style="--d:1">Text carries most of the signal, and the image adds <span class="s">two AUC points</span></h2>
     </div>
     <div style="display:flex; gap:70px; align-items:flex-start;">
       <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
-        <p class="cap a" style="--d:2">AUC on 736 CheckThat test posts · 0.5 = coin flip</p>
+        <p class="cap a" style="--d:2">AUC on 736 CheckThat test posts · 0.5 = chance level</p>
         <div class="hbars" id="aucBars"></div>
       </div>
       <div class="stats" style="width:420px; padding-top:40px">
-        <div class="stat a" style="--d:6"><p class="n">0.740</p><p class="l">F1 of the product, threshold tuned on validation</p></div>
-        <div class="stat a" style="--d:7"><p class="n" style="color:var(--faint)">≈ 0.73</p><p class="l">best team of the 2023 lab, with a fine-tuned BERT. We use a frozen encoder on a CPU.</p></div>
+        <div class="stat a" style="--d:6"><p class="n">0.740</p><p class="l">F1 of the product, with the threshold tuned on validation</p></div>
+        <div class="stat a" style="--d:7"><p class="n" style="color:var(--faint)">≈ 0.73</p><p class="l">best 2023 lab team, with fine-tuned BERT on GPU · Slop Mop: frozen encoder on CPU</p></div>
       </div>
     </div>
   </div>
-  <aside class="speaker">On the held-out test set, used once at the end, the text probe alone reaches an AUC of 0.861 and the image probe 0.767. Fused, the product gets 0.880: the image adds two points and lowers the log loss, modest but consistent. Mute words are a coin flip. And our F1 of 0.740 matches the best team of the 2023 competition, who fine-tuned BERT on a GPU.</aside>
+  <aside class="speaker">On the held-out test set, which we used only once at the very end, the text probe alone reaches an AUC of 0.861 and the image probe 0.767. Fused, the product gets 0.880. The image therefore adds two points and lowers the log loss, which is modest but consistent. Mute words are at chance level. Our F1 of 0.740 matches the best team of the 2023 competition, who fine-tuned BERT on a GPU.</aside>
 </section>
 
 <!-- 8 · DISTURBING -->
-<section class="slide dark" data-section="Weakest link" data-tone="dark">
+<section class="slide dark" data-section="Weakest component" data-tone="dark">
   <div class="pad" style="gap:30px">
     <div class="head">
-      <p class="kicker a" style="--d:0"><span class="num">07</span>The weakest link</p>
-      <h2 class="h a" style="--d:1">The disturbing probe misses <span class="x">more than half of real photos</span>.</h2>
+      <p class="kicker a" style="--d:0"><span class="num">07</span>Weakest component</p>
+      <h2 class="h a" style="--d:1">The disturbing-image probe misses <span class="x">more than half of real web photos</span></h2>
     </div>
     <div style="display:flex; gap:70px; align-items:flex-start;" class="grow">
       <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
-        <p class="cap a" style="--d:2">Share of disturbing images caught, UnsafeBench test, threshold 0.72</p>
+        <p class="cap a" style="--d:2">Share of disturbing images caught · UnsafeBench test · threshold 0.72</p>
         <div class="hbars" id="distBars"></div>
       </div>
       <div style="width:520px; display:flex; flex-direction:column; gap:18px;">
         <div class="post a" style="--d:5">
-          <div class="who"><i></i>Meme Central <span>@memecentral</span></div>
+          <div class="who"><i></i>Meme post <span>reconstruction</span></div>
           <div class="blurwrap blurin" style="--d:5; font-size:96px; text-align:center; line-height:1.3">😂😂😂</div>
           <div class="veil fade" style="--d:9; top:60px"><span class="tag" style="background:var(--hide); color:var(--ink)">Warning</span><p class="why">“may show violence”</p></div>
         </div>
-        <p class="a" style="--d:6; font-size:24px; line-height:1.45; color:var(--on-soft)">Live test, 30 Nov: a meme of laughing emojis read as violence. We raised the threshold <b style="color:var(--on)">0.49 → 0.72</b>: 3% of safe images flagged instead of 5%, but 66% of disturbing ones caught instead of 79%.</p>
+        <p class="a" style="--d:6; font-size:24px; line-height:1.45; color:var(--on-soft)">Live test, 30 Nov 2026: laughing-emoji meme flagged as violence. Threshold change <b style="color:var(--on)">0.49 → 0.72</b>: 3% of safe images flagged instead of 5%, and 66% of disturbing images caught instead of 79%</p>
       </div>
     </div>
   </div>
-  <aside class="speaker">The disturbing-image probe is the component where a miss does the most harm. Overall its AUC is 0.959, but on real web photos it catches only 45% of disturbing images, against 76% of AI-generated ones, and only 41% of self-harm. That’s exactly the kind of image X shows most. We raised the threshold after it flagged a laughing-emoji meme as violence, which traded recall for fewer false alarms. And since that threshold was set on test images, recall is slightly optimistic.</aside>
+  <aside class="speaker">The disturbing-image probe is the component where a miss does the most harm. Its overall AUC is 0.959, but on real web photos it catches only 45% of disturbing images, against 76% of AI-generated ones, and only 41% of self-harm. Real web photos are probably the kind of image X shows most. We raised the threshold after it flagged a meme of laughing emojis as violence, which traded recall for fewer false alarms. As that threshold was set on test images, the recall shown here is slightly optimistic.</aside>
 </section>
 
 <!-- 9 · END TO END -->
-<section class="slide light" data-section="The whole product" data-tone="light">
+<section class="slide light" data-section="End to end" data-tone="light">
   <div class="pad" style="gap:30px">
     <div class="head">
       <p class="kicker a" style="--d:0"><span class="num">08</span>Evaluation · end to end</p>
-      <h2 class="h a" style="--d:1"><span class="g">12.7 minutes a day</span> back, against no filter.</h2>
+      <h2 class="h a" style="--d:1">The cost band saves <span class="g">12.7 minutes a day</span> compared with no filter</h2>
     </div>
     <div style="display:flex; gap:70px; align-items:flex-start;">
       <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
@@ -423,29 +418,29 @@ aside.speaker { display: none; }
       </div>
       <div class="stats" style="width:400px; padding-top:30px">
         <div class="stat a" style="--d:7"><p class="n" style="color:var(--agent)">87%</p><p class="l">of claims worth checking warned or hidden</p></div>
-        <div class="stat a" style="--d:8"><p class="n">2 of 459</p><p class="l">other posts hidden. Mute words hid 12.</p></div>
-        <div class="stat a" style="--d:9"><p class="n" style="font-size:64px">11.1 to 14.4</p><p class="l">95% bootstrap interval on the 12.7</p></div>
+        <div class="stat a" style="--d:8"><p class="n">2 of 459</p><p class="l">other posts hidden, against 12 with mute words</p></div>
+        <div class="stat a" style="--d:9"><p class="n" style="font-size:64px">11.1 to 14.4</p><p class="l">95% bootstrap interval on the 12.7 minutes</p></div>
       </div>
     </div>
   </div>
-  <aside class="speaker">Here is the whole product. With no filter, these mistakes cost 18.8 minutes a day. Mute words are worse, 19.8, because they hide 12 wanted posts for every 9 claims they catch. A single threshold at 0.5 gets to 13.2 but hides 7% of other posts. The cost band gets to 6.1 minutes: 12.7 minutes saved, catching 87% of claims and hiding only 2 of 459 wanted posts.</aside>
+  <aside class="speaker">The bars compare the whole product with the two baselines. With no filter, these mistakes cost 18.8 minutes a day. Mute words are worse at 19.8, because they hide 12 wanted posts for every 9 claims they catch. A single threshold at 0.5 gets down to 13.2 minutes but hides 7% of the other posts. The cost band reaches 6.1 minutes, which is 12.7 minutes saved, while catching 87% of the claims and hiding only 2 of 459 wanted posts.</aside>
 </section>
 
 <!-- 10 · ERRORS -->
-<section class="slide dark" data-section="Which error matters" data-tone="dark">
+<section class="slide dark" data-section="Error asymmetry" data-tone="dark">
   <div class="pad" style="gap:34px">
     <div class="head">
-      <p class="kicker a" style="--d:0"><span class="num">09</span>Which error matters more</p>
-      <h2 class="h a" style="--d:1">A warning can be undone. <span class="x">A miss can’t.</span></h2>
+      <p class="kicker a" style="--d:0"><span class="num">09</span>Error asymmetry</p>
+      <h2 class="h a" style="--d:1"><span class="x">Misses matter more than warnings</span>, which are undone in one click</h2>
     </div>
     <div style="display:flex; flex-direction:column; gap:14px;">
-      <p class="cap a" style="--d:2">Where the 277 claims worth checking go</p>
+      <p class="cap a" style="--d:2">Outcome of the 277 claims worth checking</p>
       <div class="stack gx" style="--d:2">
-        <div style="width:12.6%; background:var(--hide); color:var(--ink)"><span class="v">35</span><span class="k">shown bare</span></div>
+        <div style="width:12.6%; background:var(--hide); color:var(--ink)"><span class="v">35</span><span class="k">shown without warning</span></div>
         <div style="width:75.5%; background:var(--warn); color:var(--ink)"><span class="v">209</span><span class="k">warned</span></div>
         <div style="width:11.9%; background:#3A3F4C; color:var(--on)"><span class="v">33</span><span class="k">hidden</span></div>
       </div>
-      <p class="cap a" style="--d:4; margin-top:16px">Where the 459 other posts go</p>
+      <p class="cap a" style="--d:4; margin-top:16px">Outcome of the 459 other posts</p>
       <div class="stack gx" style="--d:4">
         <div style="width:71.5%; background:var(--show); color:#fff"><span class="v">328</span><span class="k">shown</span></div>
         <div style="width:28.1%; background:var(--warn); color:var(--ink)"><span class="v">129</span><span class="k">warned</span></div>
@@ -454,33 +449,37 @@ aside.speaker { display: none; }
       <p class="a" style="--d:5; font-size:21px; color:var(--hide-l); text-align:right; font-family:var(--mono)">↑ 2 hidden by mistake (0.4%)</p>
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px;">
-      <div class="stat a" style="--d:6"><p class="n" style="color:var(--hide-l)">39%</p><p class="l">of all lost time comes from the 35 claims shown bare: the biggest single source, though a miss costs half a false hide.</p></div>
-      <div class="stat a" style="--d:7"><p class="n">0.90</p><p class="l">hide threshold. A false hide is invisible: you can’t correct a post you never knew was there.</p></div>
+      <div class="stat a" style="--d:6"><p class="n" style="color:var(--hide-l)">39%</p><p class="l">of all lost time from the 35 claims shown without warning, the largest single source, at half the cost of a false hide per error</p></div>
+      <div class="stat a" style="--d:7"><p class="n">0.90</p><p class="l">hide threshold, since a false hide goes unnoticed and cannot be corrected by the user</p></div>
     </div>
   </div>
-  <aside class="speaker">For this product, the false negative is the bigger risk: once you’ve read the claim or seen the image, a warning is too late. A false positive almost always becomes a warning, which costs a glance and can be undone in one click. So the design accepts many cheap warnings, 129 wanted posts warned, to keep misses at 13% and false hides under 1%. The hide that does matter is invisible, which is why the hide threshold sits at 0.90.</aside>
+  <aside class="speaker">For this product, the false negative is the bigger risk. Once someone has read the claim or seen the image, a warning comes too late. A false positive almost always turns into a warning, which costs a glance and can be undone in one click. The design therefore accepts many cheap warnings, 129 wanted posts in this test, to keep misses at 13% and false hides under 1%. The false hide is the one error that the user never sees, which is why the hide threshold sits at 0.90.</aside>
 </section>
 
 <!-- 11 · REVIEW & COST -->
 <section class="slide light" data-section="Review and cost" data-tone="light">
-  <div class="pad" style="gap:34px">
+  <div class="pad" style="gap:28px">
     <div class="head">
       <p class="kicker a" style="--d:0"><span class="num">10</span>Review rule and cost</p>
-      <h2 class="h a" style="--d:1">A day on Slop Mop, per user.</h2>
+      <h2 class="h a" style="--d:1">A typical day brings about 90 warnings and 8 fact-checks per user</h2>
     </div>
     <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:34px;">
-      <div class="stat a" style="--d:2"><p class="n" style="color:var(--warn-d)">~90</p><p class="l">warnings: P(claim) 0.18 to 0.90 or a disturbing image. The user judges.</p></div>
-      <div class="stat a" style="--d:3"><p class="n" style="color:var(--hide)">~8</p><p class="l">fact-checks: P(claim) ≥ 0.90, hidden and sent to the agent</p></div>
-      <div class="stat a" style="--d:4"><p class="n">€0.38</p><p class="l">a month for the agent. Scoring is €0, 0.18 s median</p></div>
-      <div class="stat a" style="--d:5"><p class="n">16 s</p><p class="l">per fact-check, in the background. It never delays the feed</p></div>
+      <div class="stat sm a" style="--d:2"><p class="n" style="color:var(--warn-d)">~90</p><p class="l">warnings: P(claim) 0.18 to 0.90 or a disturbing image, judged by the user</p></div>
+      <div class="stat sm a" style="--d:3"><p class="n" style="color:var(--hide)">~8</p><p class="l">fact-checks: P(claim) ≥ 0.90, hidden and sent to the agent</p></div>
+      <div class="stat sm a" style="--d:4"><p class="n">€0.38</p><p class="l">per month for the agent, €0 for scoring (0.18 s median)</p></div>
+      <div class="stat sm a" style="--d:5"><p class="n">16 s</p><p class="l">per fact-check, in the background, with no delay to the feed</p></div>
     </div>
-    <div class="grow"></div>
-    <div class="a" style="--d:6; background:var(--ink); color:var(--on); border-radius:20px; padding:30px 38px; display:flex; gap:50px; align-items:center;">
-      <div style="display:flex; gap:12px;" id="verdicts"></div>
-      <div style="flex:1"><p style="font-family:var(--display); font-size:44px; font-weight:700; letter-spacing:-0.02em">5 of 6 live checks: “unverified”</p><p style="font-size:22px; color:var(--on-soft); margin-top:8px">The post falls back to a warning. Safe, but for now it makes the hide almost useless.</p></div>
+    <div style="display:grid; grid-template-columns:1fr 600px; gap:34px; align-items:stretch;" class="grow">
+      <div class="a" style="--d:6; background:var(--ink); color:var(--on); border-radius:20px; padding:30px 38px; display:flex; flex-direction:column; justify-content:center; gap:22px;">
+        <div style="display:flex; gap:12px;" id="verdicts"></div>
+        <div><p style="font-family:var(--display); font-size:44px; font-weight:700; letter-spacing:-0.02em">5 of 6 live checks: “unverified”</p><p style="font-size:22px; color:var(--on-soft); margin-top:8px">Fallback to a warning: safe, but with an almost useless hide decision for now</p><p class="shot-cap" style="margin-top:22px">Right: live check, 1 Dec 2026 · verdict “supported”, post shown with its sources</p></div>
+      </div>
+      <div class="a" style="--d:7; display:flex; flex-direction:column; justify-content:flex-end;">
+        <img class="shot" src="presentation_assets/x-factcheck.png" alt="Screenshot of a Slop Mop fact-check bar on X: Fact-check supported, with a summary of the evidence and two source links, above the post it checked" style="width:600px">
+      </div>
     </div>
   </div>
-  <aside class="speaker">At 300 posts a day, the shares on our own feed give about 90 warnings and 8 fact-checks per user per day. The agent costs about 38 cents a month and runs in the background, so its 16 seconds never delay the feed. The honest problem: on live posts it came back unverified 5 times out of 6. The post then falls back to a warning, which is safe, but the agent hasn’t been evaluated on labelled claims yet.</aside>
+  <aside class="speaker">At 300 posts a day, the shares on our own feed give about 90 warnings and 8 fact-checks per user per day. The agent costs about 38 cents a month and runs in the background, so its 16 seconds never delay the feed. The weak point is the verdict. On live posts it came back unverified 5 times out of 6, and the post then falls back to a warning, which is safe. The screenshot on the right is a check from 1 December that came back supported, with its two sources. The agent has still not been evaluated on labelled claims.</aside>
 </section>
 
 <!-- 12 · OPERATIONS -->
@@ -488,7 +487,7 @@ aside.speaker { display: none; }
   <div class="pad" style="gap:30px">
     <div class="head">
       <p class="kicker a" style="--d:0"><span class="num">11</span>Operations</p>
-      <h2 class="h a" style="--d:1">Logs that know the scores, <span class="g">never the post</span>.</h2>
+      <h2 class="h a" style="--d:1">Logs keep every score and version <span class="g">but never the post itself</span></h2>
     </div>
     <div style="display:flex; gap:56px; align-items:flex-start;">
       <div style="width:820px; display:flex; flex-direction:column; gap:14px;">
@@ -502,46 +501,46 @@ aside.speaker { display: none; }
           &nbsp;<span class="k">"latency_s"</span>: 0.18, <span class="k">"eur"</span>: 0}<br>
           <span class="x">text</span> · <span class="x">image</span> · <span class="x">@handle</span> · <span class="x">url</span>
         </div>
-        <p class="note-small a" style="--d:4">Illustrative line, shaped like the real log. Scores from the second example post.</p>
+        <p class="note-small a" style="--d:4">Illustrative line in the format of the real log, with the scores of the second example post</p>
       </div>
       <div style="flex:1; display:flex; flex-direction:column; gap:14px;">
-        <p class="cap a" style="--d:3">Drift alert: PSI per feature, last 100 requests</p>
+        <p class="cap a" style="--d:3">Drift alert: PSI per feature over the last 100 requests</p>
         <svg id="psiChart" width="800" height="330" viewBox="0 0 800 330" aria-label="Line chart of drift over requests, staying under the alert line and then crossing it"></svg>
-        <p class="a" style="--d:6; font-size:22px; line-height:1.45; color:var(--on-soft)">Alerts above 0.25 <b style="color:var(--on)">and</b> twice what chance gives: with 40 reference and 20 live posts, chance alone is 0.30. A second alert at 40% 👎.</p>
+        <p class="a" style="--d:6; font-size:22px; line-height:1.45; color:var(--on-soft)">Alert condition: PSI above 0.25 <b style="color:var(--on)">and</b> above twice the chance level (0.30 with 40 reference and 20 live posts) · second alert at 40% 👎</p>
       </div>
     </div>
   </div>
-  <aside class="speaker">Every request is logged as one line: a hash, the shape of the post, every component’s score, the decision, versions, the bandit arm, latency and cost. Never the text, the image, a handle or a URL. The Monitoring tab watches drift with PSI over the last 100 requests. We added a second condition because with small samples chance alone already crosses the usual 0.25 level. And the reference set has to keep the live mix, 57% without images, or the alert would fire every normal day.</aside>
+  <aside class="speaker">Every request is logged as one line: a hash, the shape of the post, the score of each component, the decision, the versions, the bandit arm, the latency and the cost. The text, the image, the handle and the URL are never logged. The Monitoring tab watches drift with PSI over the last 100 requests. We added a second condition because, with samples this small, chance alone already crosses the usual 0.25 level. The reference set also has to keep the live mix of 57% posts without images, otherwise the alert would fire on every normal day.</aside>
 </section>
 
 <!-- 13 · BANDIT -->
 <section class="slide white" data-section="Bonus: bandit" data-tone="light">
-  <div class="pad" style="gap:30px">
+  <div class="pad" style="gap:22px">
     <div class="head">
       <p class="kicker a" style="--d:0"><span class="num">12</span>Bonus · reinforcement learning</p>
-      <h2 class="h a" style="--d:1">A bandit learns <span class="g">your</span> thresholds.</h2>
+      <h2 class="h a" style="--d:1">A bandit learns <span class="g">each user’s thresholds</span> from their answers</h2>
     </div>
     <div style="display:flex; gap:60px; align-items:flex-start;">
       <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
-        <p class="cap a" style="--d:2">5 arms · live posts each one played on our feed</p>
+        <p class="cap a" style="--d:2">5 arms · live posts played by each arm on the team feed</p>
         <svg id="armsChart" width="900" height="330" viewBox="0 0 900 330" aria-label="Five threshold arms with the number of live posts each played: 6, 50, 151, 49, 25"></svg>
       </div>
-      <div style="width:620px; display:flex; flex-direction:column; gap:22px;">
-        <div class="a" style="--d:4; background:var(--paper); border-radius:16px; padding:24px 28px; display:flex; flex-direction:column; gap:8px;">
-          <p class="cap">Loop</p><p style="font-size:23px; line-height:1.45">You answer “slop” or “I wanted this” → the posterior over your own curve updates → Thompson sampling plays the cheapest arm → you see more or fewer warnings.</p>
+      <div style="width:700px; display:flex; flex-direction:column; gap:16px;">
+        <div class="a" style="--d:4; background:var(--paper); border-radius:16px; padding:18px 24px; display:flex; flex-direction:column; gap:6px;">
+          <p class="cap">Loop, with the real spot-check question</p><img class="shot" src="presentation_assets/x-spotcheck.png" alt="Screenshot of the Slop Mop spot-check bar on X: Should Slop Mop have warned you about this? Yes, warn me. No, not needed." style="width:100%; margin:4px 0"><p style="font-size:20px; line-height:1.4">User answer → posterior update over the user’s curve → Thompson sampling of the lowest-cost arm → more or fewer warnings</p>
         </div>
-        <div class="a" style="--d:5; background:#FFF0EC; border-radius:16px; padding:24px 28px; display:flex; flex-direction:column; gap:8px;">
-          <p class="cap" style="color:var(--hide)">Reward hacking we caught</p><p style="font-size:23px; line-height:1.45">People open posts they wanted, so our first bandit learned to hide less and <b>lost time</b>: 1.320 vs 1.221 s/post. Now only random 3% spot-checks set the level.</p>
+        <div class="a" style="--d:5; background:#FFF0EC; border-radius:16px; padding:18px 24px; display:flex; flex-direction:column; gap:6px;">
+          <p class="cap" style="color:var(--hide)">Reward hacking, detected</p><p style="font-size:20px; line-height:1.4">Answers mostly given after opening wanted posts, so a first bandit that hid less and <b>lost time</b> (1.320 vs 1.221 s per post) · level now set only by random spot-checks on 3% of posts</p>
         </div>
       </div>
     </div>
     <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:40px;">
-      <div class="stat a" style="--d:6"><p class="n" style="font-size:80px">+0.3 to 0.9</p><p class="l">minutes a day once learnt, simulated users</p></div>
-      <div class="stat a" style="--d:7"><p class="n" style="font-size:80px">5</p><p class="l">real answers so far: the live policy is still the prior</p></div>
-      <div class="stat a" style="--d:8"><p class="n" style="font-size:80px">40%</p><p class="l">guardrail: above that share hidden, it forces the trained band</p></div>
+      <div class="stat a" style="--d:6"><p class="n" style="font-size:60px">+0.3 to 0.9</p><p class="l" style="margin-top:4px">minutes a day once learnt, on simulated users</p></div>
+      <div class="stat a" style="--d:7"><p class="n" style="font-size:60px">5</p><p class="l" style="margin-top:4px">real answers so far: live policy still the prior</p></div>
+      <div class="stat a" style="--d:8"><p class="n" style="font-size:60px">40%</p><p class="l" style="margin-top:4px">hidden-post share that forces the trained band</p></div>
     </div>
   </div>
-  <aside class="speaker">The trained thresholds fit the average annotator, but users differ. So a bandit picks each post’s thresholds from five arms, learning from the user’s own answers with Thompson sampling. Our first version learned from a biased reward: people open posts they suspect they wanted, so it learned to hide less and lost time. Now random spot-checks set the level. The gain is real but small, under a minute a day in simulation, and live we only have 5 answers so far.</aside>
+  <aside class="speaker">The trained thresholds fit the average annotator, but users differ. A bandit therefore picks the thresholds for each post from five arms and learns from the user’s own answers with Thompson sampling. The question it learns from is the one in the screenshot. Our first version learned from a biased reward. People open the posts they suspect they wanted, so it learned to hide less and lost time. Now only random spot-checks set the level. The gain is real but small, under a minute a day in simulation, and live we only have 5 answers so far.</aside>
 </section>
 
 <!-- 14 · DECISION -->
@@ -549,21 +548,21 @@ aside.speaker { display: none; }
   <div class="pad" style="gap:40px">
     <div class="head">
       <p class="kicker a" style="--d:0"><span class="num">13</span>Decision</p>
-      <h2 class="h a" style="--d:1; font-size:120px">Go, with conditions.</h2>
+      <h2 class="h a" style="--d:1; font-size:120px">Go, with conditions</h2>
     </div>
     <div class="conds">
-      <div class="cond a" style="--d:2"><span class="box"></span><p><b>Disturbing threshold</b> re-chosen on a training split, and recall on real photos measured again. Until then, it’s a partial safety net, and we say so.</p></div>
-      <div class="cond a" style="--d:3"><span class="box"></span><p><b>“False” keeps a post hidden</b> only once the agent is checked against labelled claims. Until then, the warning fallback keeps it safe.</p></div>
-      <div class="cond a" style="--d:4"><span class="box"></span><p><b>Warned posts stay under 40%.</b> Above that, people click through without reading, and 1.5 s stops being realistic.</p></div>
-      <div class="cond a" style="--d:5"><span class="box"></span><p><b>Hand-written cases and the drift demo</b> pass before the final version is tagged.</p></div>
+      <div class="cond a" style="--d:2"><span class="box"></span><p><b>Disturbing threshold</b> re-chosen on a training split, with recall on real photos measured again · until then, a partial safety net, stated as such</p></div>
+      <div class="cond a" style="--d:3"><span class="box"></span><p><b>“False” verdict as a reason to keep a post hidden</b> only after evaluation of the agent on labelled claims · until then, fallback to a warning</p></div>
+      <div class="cond a" style="--d:4"><span class="box"></span><p><b>Share of warned posts under 40%</b> · above that share, click-through without reading, and 1.5 s no longer realistic</p></div>
+      <div class="cond a" style="--d:5"><span class="box"></span><p><b>Hand-written cases and drift demo</b> passed before the final version is tagged</p></div>
     </div>
     <div class="grow"></div>
     <div class="a" style="--d:6; display:flex; justify-content:space-between; align-items:flex-end;">
-      <p style="font-family:var(--display); font-size:44px; font-weight:700; letter-spacing:-0.02em; max-width:1200px; line-height:1.1">12.7 minutes a day back, 87% of claims caught, under 1 wanted post in 100 hidden.</p>
+      <p style="font-family:var(--display); font-size:44px; font-weight:700; letter-spacing:-0.02em; max-width:1200px; line-height:1.1">12.7 minutes a day saved, 87% of claims caught, under 1 wanted post in 100 hidden</p>
       <p class="mono" style="font-size:22px; letter-spacing:.16em; font-weight:700">THANK YOU</p>
     </div>
   </div>
-  <aside class="speaker">Our decision is go, with conditions. On real tweets the product saves 12.7 minutes a day, catches 87% of claims worth checking and hides fewer than 1 wanted post in 100, while mute words catch 3%. The conditions: fix the disturbing threshold and re-measure it on real photos; let the agent keep posts hidden only once it’s evaluated; keep warnings under 40%; and pass the hand-written cases and the drift demo before the final tag. Thank you.</aside>
+  <aside class="speaker">Our decision is to go ahead, with conditions. On real tweets the product saves 12.7 minutes a day, catches 87% of the claims worth checking and hides fewer than 1 wanted post in 100, while mute words catch 3%. The disturbing threshold first has to be re-chosen and measured again on real photos. The agent can keep posts hidden only once it has been evaluated. Warnings have to stay under 40% of posts, and the hand-written cases and the drift demo have to pass before the final tag. Thank you.</aside>
 </section>
 
 <!-- chrome -->
@@ -626,7 +625,7 @@ aside.speaker { display: none; }
     document.getElementById(id).innerHTML = h;
   }
   hbars('aucBars', [
-    ['Mute words', 0.503, C.grey, 'baseline', '0.503', 'a coin flip'],
+    ['Mute words', 0.503, C.grey, 'baseline', '0.503', 'chance level'],
     ['Image probe only', 0.767, C.dgrey, '', '0.767', ''],
     ['Fusion, text features only', 0.860, C.dgrey, 'posts without an image', '0.860', ''],
     ['Text probe only', 0.861, C.dgrey, '', '0.861', ''],
@@ -641,14 +640,14 @@ aside.speaker { display: none; }
   ], 100, 520, 2);
   hbars('minBars', [
     ['No filter', 18.8, C.grey, 'misses 100% of claims', '18.8', 'min'],
-    ['X mute words', 19.8, C.hide, 'baseline · worse than nothing', '19.8', 'min'],
+    ['X mute words', 19.8, C.hide, 'baseline · worse than no filter', '19.8', 'min'],
     ['One threshold at 0.5', 13.2, C.dgrey, 'hides 7.2% of other posts', '13.2', 'min'],
-    ['Cost band', 6.1, C.agent, 'the product', '6.1', 'min']
+    ['Cost band', 6.1, C.agent, 'Slop Mop', '6.1', 'min']
   ], 20, 640, 3);
 
   // paired bars: CheckThat vs our feed
   (function () {
-    var rows = [['Posts with an image or video', 100, 43, '%'], ['Video thumbnails, share of posts', 15.6, 37.4, '%'], ['Warned or hidden at the trained band', 51, 33, '%'], ['Mean P(claim worth checking)', 31, 24, '']], h = '';
+    var rows = [['Posts with an image or video', 100, 43, '%'], ['Video thumbnails, share of posts', 15.6, 37.4, '%'], ['Warned or hidden at the trained cost band', 51, 33, '%'], ['Mean P(claim worth checking)', 31, 24, '']], h = '';
     rows.forEach(function (r, i) {
       var f = function (v) { return r[3] ? v + '%' : (v / 100).toFixed(2); };
       h += '<div class="a" style="--d:' + (5 + i * 0.6) + '; display:grid; grid-template-columns:420px 1fr; gap:24px; align-items:center">' +
