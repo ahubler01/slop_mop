@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slop Mop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+/* A 1920x1080 stage scaled to the window. Visual language: X posts that get shown, warned (blurred) or hidden; a mop sweeping the floor as the progress bar. */
+:root {
+  --ink: #0B0D12; --ink-2: #151922; --ink-3: #1F2531; --line-d: #2A3140;
+  --paper: #F3F0E8; --white: #FBFAF6; --soft: #545B68; --faint: #8C93A0; --line-l: #DAD5C9;
+  --on: #F2F0EA; --on-soft: #A9B0BD;
+  --show: #3D8BFF; --show-l: #8DB9FF;
+  --warn: #FFB020; --warn-d: #B87500;
+  --hide: #FF5A36; --hide-l: #FF8A6E;
+  --agent: #1FB89A; --agent-l: #5FDCC2;
+  --display: 'Space Grotesk', 'Arial Narrow', Arial, sans-serif;
+  --body: 'Inter', 'Segoe UI', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; background: #06070A; color: var(--on); font-family: var(--body); overflow: hidden; }
+#viewport { position: fixed; inset: 0; overflow: hidden; }
+.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; overflow: hidden; border-radius: 6px; background: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+p, h1, h2, h3 { margin: 0; }
+
+.slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
+.slide.active { opacity: 1; visibility: visible; transition: opacity .5s ease, visibility 0s; }
+.slide.dark { background: var(--ink); color: var(--on); }
+.slide.light { background: var(--paper); color: var(--ink); }
+.slide.white { background: var(--white); color: var(--ink); }
+.slide.hot { background: var(--hide); color: var(--ink); }
+.pad { position: absolute; left: 120px; right: 120px; top: 112px; bottom: 156px; display: flex; flex-direction: column; gap: 38px; }
+
+.kicker { font-family: var(--mono); font-size: 22px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--hide); display: flex; gap: 18px; }
+.kicker .num { color: var(--faint); }
+.dark .kicker { color: var(--hide-l); }
+.hot .kicker, .hot .kicker .num { color: var(--ink); }
+.h { font-family: var(--display); font-size: 78px; font-weight: 700; line-height: 1.02; letter-spacing: -0.03em; max-width: 1600px; text-wrap: balance; }
+.h .s { color: var(--show); } .h .w { color: var(--warn-d); } .h .x { color: var(--hide); } .h .g { color: var(--agent); }
+.dark .h .s { color: var(--show-l); } .dark .h .w { color: var(--warn); } .dark .h .x { color: var(--hide-l); } .dark .h .g { color: var(--agent-l); }
+.head { display: flex; flex-direction: column; gap: 18px; }
+.lede { font-size: 30px; line-height: 1.45; color: var(--soft); }
+.dark .lede { color: var(--on-soft); }
+.mono { font-family: var(--mono); }
+.grow { flex: 1; min-height: 0; }
+.cap { font-family: var(--mono); font-size: 18px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.dark .cap { color: #7D8594; }
+.note-small { font-size: 21px; color: var(--faint); }
+.dark .note-small { color: #7D8594; }
+
+/* ---------- chrome ---------- */
+.chrome-top { position: absolute; top: 46px; left: 120px; right: 120px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 18px; letter-spacing: .12em; text-transform: uppercase; z-index: 5; pointer-events: none; }
+.stage[data-tone="dark"] .chrome-top, .stage[data-tone="dark"] .floor-label { color: #6F7786; }
+.stage[data-tone="light"] .chrome-top, .stage[data-tone="light"] .floor-label { color: var(--faint); }
+.stage[data-tone="hot"] .chrome-top, .stage[data-tone="hot"] .floor-label { color: #5A1A0C; }
+.floor { position: absolute; left: 120px; right: 120px; bottom: 44px; height: 74px; z-index: 5; pointer-events: none; }
+.floor-dirt { position: absolute; left: 0; right: 0; bottom: 12px; height: 12px; border-radius: 6px; background-image: radial-gradient(circle, rgba(140,120,80,.55) 2px, transparent 2.6px); background-size: 22px 12px; }
+.floor-clean { position: absolute; left: 0; bottom: 8px; height: 20px; border-radius: 10px; transition: width .8s cubic-bezier(.5,.1,.25,1); }
+.stage[data-tone="dark"] .floor-clean { background: linear-gradient(90deg, rgba(95,220,194,.05), rgba(95,220,194,.35)); }
+.stage[data-tone="light"] .floor-clean { background: linear-gradient(90deg, rgba(31,184,154,.05), rgba(31,184,154,.35)); }
+.stage[data-tone="hot"] .floor-clean { background: linear-gradient(90deg, rgba(11,13,18,.05), rgba(11,13,18,.3)); }
+.mop { position: absolute; bottom: 10px; width: 70px; height: 70px; transition: left .8s cubic-bezier(.5,.1,.25,1); }
+.floor-label { position: absolute; right: 0; bottom: -4px; transform: translateY(100%); font-family: var(--mono); font-size: 17px; letter-spacing: .1em; padding-top: 4px; }
+
+.controls { position: fixed; right: 20px; bottom: 18px; display: flex; gap: 8px; z-index: 20; }
+.controls button { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: #C9CED8; background: rgba(11,13,18,.85); border: 1px solid #2A3140; border-radius: 999px; height: 38px; min-width: 38px; padding: 0 14px; cursor: pointer; }
+.controls button:hover { background: #1F2531; color: #fff; }
+.notes { position: fixed; left: 50%; transform: translateX(-50%); bottom: 68px; width: min(860px, calc(100% - 32px)); background: rgba(8,10,14,.95); border: 1px solid #2A3140; border-radius: 14px; padding: 18px 22px; color: #DDE1E8; font-size: 16px; line-height: 1.55; z-index: 19; }
+.notes b { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--warn); display: block; margin-bottom: 6px; text-transform: uppercase; }
+aside.speaker { display: none; }
+
+/* ---------- motion ---------- */
+.slide.active .a { animation: up .8s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 110ms + 120ms); }
+.slide.active .fade { animation: fade 1s ease both; animation-delay: calc(var(--d, 0) * 110ms + 120ms); }
+.slide.active .gx { animation: growx 1s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0) * 110ms + 300ms); transform-origin: left; }
+.slide.active .pop { animation: pop .45s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(var(--d, 0) * 40ms + 300ms); }
+.slide.active .blurin { animation: blurin 1.2s ease both; animation-delay: calc(var(--d, 0) * 110ms + 600ms); }
+.slide.active .collapse { animation: collapse 1s cubic-bezier(.5,0,.2,1) both; animation-delay: calc(var(--d, 0) * 110ms + 700ms); }
+@keyframes up { from { opacity: 0; transform: translateY(28px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes growx { from { transform: scaleX(0); } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes blurin { from { filter: blur(0); } }
+@keyframes collapse { from { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .slide, .mop, .floor-clean { transition: none !important; } .slide.active * { animation: none !important; } }
+
+/* ---------- post cards (the core visual) ---------- */
+.post { background: var(--white); color: var(--ink); border-radius: 18px; border: 1px solid var(--line-l); padding: 22px 26px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; }
+.dark .post { background: var(--ink-2); color: var(--on); border-color: var(--line-d); }
+.post .who { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
+.post .who i { width: 40px; height: 40px; border-radius: 50%; background: #C9C3B6; display: block; flex: none; }
+.dark .post .who i { background: #394152; }
+.post .who span { font-weight: 500; color: var(--faint); font-family: var(--mono); font-size: 16px; }
+.post .txt { font-size: 23px; line-height: 1.4; }
+.post .media { height: 150px; border-radius: 12px; background: linear-gradient(160deg, #5B6B8C, #2C3446); position: relative; }
+.post .blurwrap { filter: blur(9px); }
+.post .veil { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; text-align: center; padding: 20px; }
+.veil .tag { font-family: var(--mono); font-size: 17px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 8px 14px; border-radius: 8px; }
+.veil .why { font-size: 21px; font-weight: 700; }
+.veil .btn { font-family: var(--mono); font-size: 15px; letter-spacing: .08em; border: 2px solid currentColor; border-radius: 999px; padding: 5px 14px; }
+.post.hidden-post { padding: 18px 26px; }
+.hidebar { display: flex; align-items: center; gap: 14px; font-size: 21px; font-weight: 700; }
+.hidebar .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--agent); box-shadow: 0 0 0 0 rgba(31,184,154,.6); }
+.slide.active .hidebar .dot { animation: ping 1.6s ease-out infinite; animation-delay: 1.2s; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(31,184,154,.6); } 100% { box-shadow: 0 0 0 16px rgba(31,184,154,0); } }
+
+.pill { display: inline-flex; align-items: center; font-family: var(--display); font-weight: 700; border-radius: 999px; padding: 6px 18px; font-size: 24px; }
+.pill.show { background: var(--show); color: #fff; } .pill.warn { background: var(--warn); color: var(--ink); } .pill.hide { background: var(--hide); color: var(--ink); } .pill.agent { background: var(--agent); color: var(--ink); }
+
+/* ---------- cover ---------- */
+.cover-title { font-family: var(--display); font-size: 200px; font-weight: 700; line-height: .86; letter-spacing: -0.05em; }
+.cover-title em { font-style: normal; color: var(--agent-l); }
+.phone { position: absolute; right: 150px; top: 120px; width: 600px; height: 840px; border-radius: 56px; background: #000; border: 3px solid #2A3140; padding: 26px 20px; box-shadow: 0 40px 100px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 14px; overflow: hidden; transform: rotate(3deg); }
+.phone .bar { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 10px; border-bottom: 1px solid #1F2531; font-family: var(--display); font-weight: 700; font-size: 26px; }
+.phone .post { padding: 18px 20px; border-radius: 16px; }
+.phone .post .txt { font-size: 20px; }
+.phone .post .who { font-size: 17px; }
+.phone .post .who i { width: 32px; height: 32px; }
+
+/* ---------- pivot grid ---------- */
+.tiles { display: grid; grid-template-columns: repeat(5, 150px); gap: 16px; }
+.tile { height: 120px; border-radius: 14px; position: relative; overflow: hidden; }
+.tile.gone { background: #2A1610; border: 2px dashed var(--hide-l); }
+.tile.gone::after { content: "HIDDEN"; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-size: 16px; font-weight: 700; letter-spacing: .14em; color: var(--hide-l); }
+.tile.kept { background: var(--ink-2); border: 2px solid var(--show-l); }
+.tile.kept::after { content: "SHOWN"; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-size: 16px; font-weight: 700; letter-spacing: .14em; color: var(--show-l); }
+.tile.vid::before { content: ""; position: absolute; left: 12px; top: 12px; width: 0; height: 0; border-left: 16px solid rgba(255,138,110,.6); border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+.two-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.bigcard { border-radius: 18px; padding: 30px 32px; display: flex; flex-direction: column; gap: 12px; background: var(--ink-2); border: 1px solid var(--line-d); }
+.bigcard .t { font-family: var(--display); font-size: 44px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.bigcard .d { font-size: 23px; line-height: 1.45; color: var(--on-soft); }
+
+/* ---------- receipt ---------- */
+.receipt { background: var(--white); border-radius: 6px; padding: 34px 38px 44px; font-family: var(--mono); box-shadow: 0 18px 50px rgba(11,13,18,.14); position: relative; width: 640px; }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 28px; background: radial-gradient(circle at 14px 0, transparent 13px, var(--white) 14px) repeat-x; background-size: 28px 28px; }
+.receipt .rt { font-family: var(--display); font-size: 34px; font-weight: 700; text-align: center; letter-spacing: -0.01em; }
+.receipt .rs { text-align: center; font-size: 16px; letter-spacing: .14em; color: var(--faint); margin-top: 6px; }
+.rrow { display: flex; justify-content: space-between; gap: 20px; font-size: 21px; padding: 14px 0; border-bottom: 2px dashed var(--line-l); }
+.rrow b { font-size: 26px; white-space: nowrap; }
+.rtot { display: flex; justify-content: space-between; font-size: 18px; color: var(--soft); padding-top: 16px; }
+
+/* ---------- pipeline ---------- */
+.pipe { position: relative; height: 560px; }
+.node { position: absolute; border-radius: 18px; padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; }
+.node .nt { font-family: var(--display); font-size: 32px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.05; }
+.node .nd { font-size: 19px; line-height: 1.4; }
+.node .nk { font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .12em; }
+.n-dark { background: var(--ink-2); border: 1px solid var(--line-d); } .n-dark .nd { color: var(--on-soft); }
+.n-light { background: var(--on); color: var(--ink); } .n-light .nd { color: #4A505C; }
+
+/* ---------- example posts with meters ---------- */
+.ex { display: grid; grid-template-columns: 1fr 560px; gap: 48px; align-items: center; }
+.ex .post .txt { font-size: 27px; }
+.ex .meter { font-size: 20px; }
+.meters { display: flex; flex-direction: column; gap: 10px; }
+.meter { display: grid; grid-template-columns: 170px 1fr 70px; align-items: center; gap: 14px; font-size: 18px; }
+.meter .lab { font-family: var(--mono); font-size: 16px; color: var(--soft); }
+.meter .trk { height: 16px; border-radius: 8px; background: #E4DFD3; overflow: hidden; }
+.meter .fil { height: 100%; border-radius: 8px; }
+.meter .v { font-family: var(--display); font-weight: 700; font-size: 24px; text-align: right; }
+
+/* ---------- bars ---------- */
+.hbars { display: flex; flex-direction: column; gap: 18px; }
+.hb { display: grid; grid-template-columns: 430px 1fr; gap: 26px; align-items: center; }
+.hb .l { font-size: 25px; line-height: 1.25; }
+.hb .l small { display: block; font-family: var(--mono); font-size: 15px; letter-spacing: .08em; color: var(--faint); margin-top: 3px; text-transform: uppercase; }
+.hb .t { display: flex; align-items: center; gap: 18px; }
+.hb .b { height: 54px; border-radius: 10px; }
+.hb .v { font-family: var(--display); font-size: 38px; font-weight: 700; white-space: nowrap; }
+.hb .v small { font-family: var(--body); font-size: 20px; font-weight: 500; color: var(--faint); margin-left: 8px; }
+.dark .hb .v small { color: #7D8594; }
+
+.stats { display: grid; gap: 34px; }
+.stat .n { font-family: var(--display); font-size: 100px; font-weight: 700; line-height: .92; letter-spacing: -0.04em; }
+.stat .l { font-size: 24px; color: var(--soft); margin-top: 10px; line-height: 1.4; }
+.dark .stat .l { color: var(--on-soft); }
+.hot .stat .l { color: #3A120A; }
+
+.stack { display: flex; height: 92px; border-radius: 12px; overflow: hidden; }
+.stack > div { display: flex; flex-direction: column; justify-content: center; padding: 0 18px; gap: 2px; min-width: 0; }
+.stack .v { font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 1; }
+.stack .k { font-size: 16px; font-weight: 700; white-space: nowrap; }
+
+.logline { font-family: var(--mono); font-size: 19px; line-height: 1.7; background: #07090C; border: 1px solid var(--line-d); border-radius: 14px; padding: 24px 28px; color: #B7C0CE; }
+.logline .k { color: var(--warn); } .logline .s { color: var(--agent-l); } .logline .x { color: var(--hide-l); text-decoration: line-through; }
+
+.conds { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
+.cond { display: flex; gap: 22px; align-items: flex-start; background: rgba(11,13,18,.08); border-radius: 16px; padding: 24px 26px; }
+.cond .box { width: 46px; height: 46px; border: 4px solid var(--ink); border-radius: 10px; flex: none; position: relative; }
+.cond p { font-size: 25px; line-height: 1.4; font-weight: 500; }
+.cond p b { font-family: var(--display); font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="viewport">
+<div class="stage" id="stage" data-tone="dark">
+
+<!-- 1 · COVER -->
+<section class="slide dark" data-section="Introduction" data-tone="dark">
+  <div class="phone fade" style="--d:2">
+    <div class="bar"><span>For you</span><span class="mono" style="font-size:15px; color:#6F7786">SLOP MOP ON</span></div>
+    <div class="post a" style="--d:3">
+      <div class="who"><i></i>Lena Ortiz <span>@lena_runs</span></div>
+      <p class="txt">Rainy 10k this morning. Legs are done, coffee is next.</p>
+    </div>
+    <div class="post a" style="--d:5">
+      <div class="blurwrap blurin" style="--d:5">
+        <div class="who"><i></i>Breaking Now <span>@brk_now</span></div>
+        <p class="txt">BREAKING: government to ban all cash payments from January, leaked memo shows</p>
+      </div>
+      <div class="veil fade" style="--d:9"><span class="tag" style="background:var(--warn); color:var(--ink)">Warning</span><p class="why">It makes a factual claim worth checking</p><span class="btn" style="color:var(--warn)">Show post</span></div>
+    </div>
+    <div class="post hidden-post a" style="--d:7">
+      <div class="hidebar"><span class="dot"></span>Hidden · fact-check running</div>
+      <p class="mono" style="font-size:15px; color:#7D8594">Gemini + Google Search · usually ~16 s</p>
+    </div>
+    <div class="post a" style="--d:9">
+      <div class="blurwrap" style="filter:blur(12px)"><div class="media"></div></div>
+      <div class="veil"><span class="tag" style="background:var(--hide); color:var(--ink)">Warning</span><p class="why">The image may be disturbing</p></div>
+    </div>
+    <div class="post a" style="--d:11">
+      <div class="who"><i></i>Marco B. <span>@marcob</span></div>
+      <p class="txt">Finally finished the bookshelf. Only two screws left over.</p>
+    </div>
+  </div>
+  <div class="pad" style="justify-content:center; gap:34px; right:860px;">
+    <p class="kicker a" style="--d:0">Designing AI Systems · Group project</p>
+    <h1 class="cover-title a" style="--d:1">Slop<br><em>Mop</em></h1>
+    <p class="lede a" style="--d:2; font-size:33px; max-width:860px">A warning before claims worth checking and disturbing images reach your X feed.</p>
+    <p class="mono a" style="--d:3; font-size:20px; letter-spacing:.1em; color:#6F7786">ARMAND · SAMER · JUAN · JAMES · LEOPOLDO</p>
+  </div>
+  <aside class="speaker">Slop Mop runs on your X feed. For every post, before it reaches the screen, it decides to show it, warn on it, or hide it. A normal post goes through. A claim worth checking gets blurred with the reason. The strongest claims are hidden and sent to a fact-check agent. And a disturbing image always gets at least a warning.</aside>
+</section>
+
+<!-- 2 · PIVOT -->
+<section class="slide dark" data-section="Why we changed course" data-tone="dark">
+  <div class="pad">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">01</span>Why we changed course</p>
+      <h2 class="h a" style="--d:1">We switched on our first filter. It <span class="x">hid 14 of 15 posts</span>.</h2>
+    </div>
+    <div style="display:flex; gap:80px; align-items:flex-start;" class="grow">
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="tiles" id="pivotTiles"></div>
+        <p class="cap fade" style="--d:5">Our own feed · 28 November 2026 · ▶ = video thumbnail</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:26px; flex:1;">
+        <p class="lede a" style="--d:3">The clickbait and AI-image prototype took most video thumbnails for AI images. So we changed what the product protects you from:</p>
+        <div class="two-cards">
+          <div class="bigcard a" style="--d:4; border-top:6px solid var(--warn)"><p class="t">Claims worth checking</p><p class="d">A factual claim you might believe before anyone has checked it.</p></div>
+          <div class="bigcard a" style="--d:5; border-top:6px solid var(--hide)"><p class="t">Disturbing images</p><p class="d">Violent, showing self-harm, or shocking.</p></div>
+        </div>
+        <p class="note-small a" style="--d:6">X has tools for both, but they come late: Community Notes arrive after a post has spread, and sensitive-media labels only appear when the uploader sets them.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="speaker">We tested our first idea on ourselves, and it failed: it hid 14 of the 15 posts on our feed, mostly video thumbnails it took for AI images. So we changed what the product protects you from. Not clickbait in general, but the two things that do harm before you can react: a claim you believe before it is checked, and an image you can’t unsee. X’s own tools for both arrive too late.</aside>
+</section>
+
+<!-- 3 · DECISION -->
+<section class="slide light" data-section="The decision" data-tone="light">
+  <div class="pad">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">02</span>The decision</p>
+      <h2 class="h a" style="--d:1">Every post: <span class="s">show</span>, <span class="w">warn</span> or <span class="x">hide</span>. Priced in seconds.</h2>
+    </div>
+    <div style="display:flex; gap:64px; align-items:flex-start;">
+      <div style="display:flex; flex-direction:column; gap:18px; width:820px;">
+        <div class="post a" style="--d:2"><div style="display:flex; justify-content:space-between; align-items:center"><div class="who"><i></i>Neighbourhood Café <span>@corner_cafe</span></div><span class="pill show">Show</span></div><p class="txt">New autumn menu is out. Pumpkin bread is back!</p></div>
+        <div class="post a" style="--d:3">
+          <div class="blurwrap blurin" style="--d:3"><div class="who"><i></i>Daily Truths <span>@daily_truths</span></div><p class="txt">Scientists confirm the vaccine changes your DNA within 48 hours</p></div>
+          <div class="veil fade" style="--d:8; flex-direction:row; gap:20px"><span class="pill warn">Warn</span><p class="why">Blurred with the reason. One click to open.</p></div>
+        </div>
+        <div class="post hidden-post a" style="--d:4"><div style="display:flex; justify-content:space-between; align-items:center"><div class="hidebar"><span class="dot"></span>Hidden · sent to the fact-check agent</div><span class="pill hide">Hide</span></div><p class="mono" style="font-size:16px; color:var(--faint)">False or misleading: stays hidden · unverified: becomes a warning · supported: shown</p></div>
+        <p class="note-small a" style="--d:6">Baseline: X mute words. 12 phrases a careful user would mute (“breaking”, “shocking”, “graphic”, “leaked”, “hoax”, “wake up”…).</p>
+      </div>
+      <div class="receipt a" style="--d:5">
+        <p class="rt">The cost of a mistake</p>
+        <p class="rs">PAID IN SECONDS OF YOUR ATTENTION</p>
+        <div style="margin-top:18px">
+          <div class="rrow"><span>Claim or disturbing image shown bare</span><b style="color:var(--hide)">10 s</b></div>
+          <div class="rrow"><span>Wanted post hidden: you never notice, you trust the filter less</span><b style="color:var(--hide)">20 s</b></div>
+          <div class="rrow"><span>Any post warned: one glance</span><b style="color:var(--warn-d)">1.5 s</b></div>
+          <div class="rrow"><span>Correct show, correct hide</span><b>0 s</b></div>
+        </div>
+        <div class="rtot"><span>300 POSTS A DAY</span><span>NO € VALUE, ON PURPOSE</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="speaker">For each post, the product makes one of three decisions: show it, warn on it, or hide it and send it to a fact-check agent. We measure success only in the user’s time. A wanted post hidden is the most expensive mistake, 20 seconds, because the user rarely notices it and each one costs trust. We deliberately put no money value on that time: an hourly rate would be one more assumption and wouldn’t change a single threshold. The baseline is X’s mute words.</aside>
+</section>
+
+<!-- 4 · PIPELINE -->
+<section class="slide dark" data-section="Architecture" data-tone="dark">
+  <div class="pad" style="gap:30px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">03</span>Architecture</p>
+      <h2 class="h a" style="--d:1">Three components. One post in, one decision out.</h2>
+    </div>
+    <div class="pipe">
+      <svg width="1680" height="560" viewBox="0 0 1680 560" style="position:absolute; inset:0" aria-label="Arrows connecting the pipeline nodes">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF8A6E"/></marker>
+        <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5FDCC2"/></marker></defs>
+        <g class="fade" style="--d:3" stroke="#FF8A6E" stroke-width="4" fill="none" marker-end="url(#ah)">
+          <path d="M250 190 L316 190"/><path d="M640 190 L706 190"/><path d="M1030 190 L1096 190"/><path d="M1380 190 L1446 190"/>
+        </g>
+        <g class="fade" style="--d:6" stroke="#5FDCC2" stroke-width="3" stroke-dasharray="8 7" fill="none" marker-end="url(#ag)">
+          <path d="M1240 470 L1240 300"/>
+        </g>
+        <g class="fade" style="--d:7" stroke="#FFB020" stroke-width="3" stroke-dasharray="8 7" fill="none" marker-end="url(#ah)">
+          <path d="M480 320 C480 420, 1000 440, 1240 300" stroke="#FFB020"/>
+        </g>
+      </svg>
+      <div class="node n-dark a" style="--d:2; left:0; top:90px; width:250px;"><p class="nk" style="color:#7D8594">INPUT</p><p class="nt">X post</p><p class="nd">Extension holds it (8 s max). Image re-encoded as X serves it</p></div>
+      <div class="node n-light a" style="--d:3; left:320px; top:60px; width:320px;"><p class="nk" style="color:var(--hide)">1 · VISION</p><p class="nt">Frozen CLIP + probes</p><p class="nd">P(claim | image)<br>P(disturbing image)<br>P(claim | text)</p></div>
+      <div class="node n-light a" style="--d:4; left:710px; top:60px; width:320px;"><p class="nk" style="color:var(--hide)">2 · TABULAR</p><p class="nt">Fusion</p><p class="nd">Logistic regression on 11 features (8 without an image). Never sees pixels</p></div>
+      <div class="node a" style="--d:5; left:1100px; top:60px; width:280px; background:linear-gradient(90deg, var(--show) 0 18%, var(--warn) 18% 90%, var(--hide) 90%); color:var(--ink)"><p class="nk">COST BAND</p><p class="nt">P(claim)</p><p class="nd" style="color:var(--ink); font-weight:600">show &lt; 0.18 ≤ warn &lt; 0.90 ≤ hide</p></div>
+      <div class="node n-dark a" style="--d:6; left:1450px; top:60px; width:230px; border-color:var(--agent)"><p class="nk" style="color:var(--agent-l)">3 · AGENT</p><p class="nt">Fact-check</p><p class="nd">Gemini + Google Search, on hides only</p></div>
+      <div class="node n-dark a" style="--d:7; left:1080px; top:470px; width:320px; padding:14px 20px; flex-direction:row; align-items:center; gap:14px"><p class="nk" style="color:var(--agent-l)">BANDIT</p><p class="nd">picks this post’s thresholds</p></div>
+      <div class="node a" style="--d:8; left:560px; top:430px; width:360px; padding:14px 20px; background:rgba(255,176,32,.12); border:1px solid var(--warn)"><p class="nd" style="color:var(--warn)">P(disturbing) ≥ 0.72: at least a warning, never sent to the agent</p></div>
+    </div>
+  </div>
+  <aside class="speaker">One request, end to end. The extension holds each new post and sends its text and image to a local server. CLIP embeds both once, and three small probes give three probabilities. These and seven counts from the text are the columns of the fusion model, which never sees pixels, so the probabilities must be calibrated. The output is cut into show, warn or hide by thresholds that a bandit picks. Disturbing images always get a warning. Hidden posts go to a Gemini agent that has to search Google first.</aside>
+</section>
+
+<!-- 5 · EXAMPLES -->
+<section class="slide white" data-section="Three real posts" data-tone="light">
+  <div class="pad" style="gap:30px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">04</span>Three real test posts</p>
+      <h2 class="h a" style="--d:1">What the scores look like on real tweets.</h2>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:34px;" id="examples"></div>
+  </div>
+  <aside class="speaker">Here are three posts from the CheckThat test set, none with a face. The first reports a precise event anyone could verify, so the text probe alone is almost certain, and the fusion hides it for the agent. The second is also a checkable claim but a little less sure, so it gets a warning. The last one is a joke about the writer’s own work: both probes give it almost zero, and it’s shown.</aside>
+</section>
+
+<!-- 6 · DATA -->
+<section class="slide dark" data-section="Data" data-tone="dark">
+  <div class="pad" style="gap:30px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">05</span>Data</p>
+      <h2 class="h a" style="--d:1">Trained on public data. <span class="x">Our feed looks different.</span></h2>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px;">
+      <div class="bigcard a" style="--d:2"><p class="cap">Claims</p><p class="t">CheckThat! 2023</p><p class="d">3,911 tweets with an image, 35% judged worth checking by annotators</p></div>
+      <div class="bigcard a" style="--d:3"><p class="cap">Disturbing</p><p class="t">UnsafeBench</p><p class="d">4,285 images, 1,185 violent, self-harm or shocking</p></div>
+      <div class="bigcard a" style="--d:4"><p class="cap">Live</p><p class="t">Our own X feed</p><p class="d">281 posts, 28 to 29 Nov. Hashes and scores only</p></div>
+    </div>
+    <div style="display:flex; gap:64px; align-items:flex-end;" class="grow">
+      <div style="flex:1; display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; gap:28px; font-size:20px; color:var(--on-soft)" class="fade" style="--d:5"><span><i style="display:inline-block; width:18px; height:18px; border-radius:4px; background:#5A6375; vertical-align:-3px"></i> CheckThat test</span><span><i style="display:inline-block; width:18px; height:18px; border-radius:4px; background:var(--hide); vertical-align:-3px"></i> Our X feed</span></div>
+        <div id="pairBars" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </div>
+      <div class="stat a" style="--d:8; width:420px"><p class="n" style="color:var(--hide-l)">PSI 5.4</p><p class="l">for the share of posts with an image. Far above the 0.25 alert. The shift is in the mix of posts, not in the images.</p></div>
+    </div>
+  </div>
+  <aside class="speaker">The claim models learned from CheckThat, the disturbing probe from UnsafeBench, and we checked both against 281 posts from our own feeds. They don’t match: every CheckThat post has an image, while only 43% of ours do, and most of those are video thumbnails. On posts that do have an image, the drift is tiny. So the difference is the mix of posts, not what the images look like. No personal data anywhere: handles, links and IDs are removed, and examples have no faces.</aside>
+</section>
+
+<!-- 7 · COMPONENTS -->
+<section class="slide light" data-section="Components" data-tone="light">
+  <div class="pad" style="gap:34px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">06</span>Evaluation · components</p>
+      <h2 class="h a" style="--d:1">Text does most of the work. The image adds <span class="s">a little</span>.</h2>
+    </div>
+    <div style="display:flex; gap:70px; align-items:flex-start;">
+      <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+        <p class="cap a" style="--d:2">AUC on 736 CheckThat test posts · 0.5 = coin flip</p>
+        <div class="hbars" id="aucBars"></div>
+      </div>
+      <div class="stats" style="width:420px; padding-top:40px">
+        <div class="stat a" style="--d:6"><p class="n">0.740</p><p class="l">F1 of the product, threshold tuned on validation</p></div>
+        <div class="stat a" style="--d:7"><p class="n" style="color:var(--faint)">≈ 0.73</p><p class="l">best team of the 2023 lab, with a fine-tuned BERT. We use a frozen encoder on a CPU.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="speaker">On the held-out test set, used once at the end, the text probe alone reaches an AUC of 0.861 and the image probe 0.767. Fused, the product gets 0.880: the image adds two points and lowers the log loss, modest but consistent. Mute words are a coin flip. And our F1 of 0.740 matches the best team of the 2023 competition, who fine-tuned BERT on a GPU.</aside>
+</section>
+
+<!-- 8 · DISTURBING -->
+<section class="slide dark" data-section="Weakest link" data-tone="dark">
+  <div class="pad" style="gap:30px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">07</span>The weakest link</p>
+      <h2 class="h a" style="--d:1">The disturbing probe misses <span class="x">more than half of real photos</span>.</h2>
+    </div>
+    <div style="display:flex; gap:70px; align-items:flex-start;" class="grow">
+      <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+        <p class="cap a" style="--d:2">Share of disturbing images caught, UnsafeBench test, threshold 0.72</p>
+        <div class="hbars" id="distBars"></div>
+      </div>
+      <div style="width:520px; display:flex; flex-direction:column; gap:18px;">
+        <div class="post a" style="--d:5">
+          <div class="who"><i></i>Meme Central <span>@memecentral</span></div>
+          <div class="blurwrap blurin" style="--d:5; font-size:96px; text-align:center; line-height:1.3">😂😂😂</div>
+          <div class="veil fade" style="--d:9; top:60px"><span class="tag" style="background:var(--hide); color:var(--ink)">Warning</span><p class="why">“may show violence”</p></div>
+        </div>
+        <p class="a" style="--d:6; font-size:24px; line-height:1.45; color:var(--on-soft)">Live test, 30 Nov: a meme of laughing emojis read as violence. We raised the threshold <b style="color:var(--on)">0.49 → 0.72</b>: 3% of safe images flagged instead of 5%, but 66% of disturbing ones caught instead of 79%.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="speaker">The disturbing-image probe is the component where a miss does the most harm. Overall its AUC is 0.959, but on real web photos it catches only 45% of disturbing images, against 76% of AI-generated ones, and only 41% of self-harm. That’s exactly the kind of image X shows most. We raised the threshold after it flagged a laughing-emoji meme as violence, which traded recall for fewer false alarms. And since that threshold was set on test images, recall is slightly optimistic.</aside>
+</section>
+
+<!-- 9 · END TO END -->
+<section class="slide light" data-section="The whole product" data-tone="light">
+  <div class="pad" style="gap:30px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">08</span>Evaluation · end to end</p>
+      <h2 class="h a" style="--d:1"><span class="g">12.7 minutes a day</span> back, against no filter.</h2>
+    </div>
+    <div style="display:flex; gap:70px; align-items:flex-start;">
+      <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+        <p class="cap a" style="--d:2">Minutes lost per day at 300 posts · 736 test posts · chain without the agent</p>
+        <div class="hbars" id="minBars"></div>
+      </div>
+      <div class="stats" style="width:400px; padding-top:30px">
+        <div class="stat a" style="--d:7"><p class="n" style="color:var(--agent)">87%</p><p class="l">of claims worth checking warned or hidden</p></div>
+        <div class="stat a" style="--d:8"><p class="n">2 of 459</p><p class="l">other posts hidden. Mute words hid 12.</p></div>
+        <div class="stat a" style="--d:9"><p class="n" style="font-size:64px">11.1 to 14.4</p><p class="l">95% bootstrap interval on the 12.7</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="speaker">Here is the whole product. With no filter, these mistakes cost 18.8 minutes a day. Mute words are worse, 19.8, because they hide 12 wanted posts for every 9 claims they catch. A single threshold at 0.5 gets to 13.2 but hides 7% of other posts. The cost band gets to 6.1 minutes: 12.7 minutes saved, catching 87% of claims and hiding only 2 of 459 wanted posts.</aside>
+</section>
+
+<!-- 10 · ERRORS -->
+<section class="slide dark" data-section="Which error matters" data-tone="dark">
+  <div class="pad" style="gap:34px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">09</span>Which error matters more</p>
+      <h2 class="h a" style="--d:1">A warning can be undone. <span class="x">A miss can’t.</span></h2>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <p class="cap a" style="--d:2">Where the 277 claims worth checking go</p>
+      <div class="stack gx" style="--d:2">
+        <div style="width:12.6%; background:var(--hide); color:var(--ink)"><span class="v">35</span><span class="k">shown bare</span></div>
+        <div style="width:75.5%; background:var(--warn); color:var(--ink)"><span class="v">209</span><span class="k">warned</span></div>
+        <div style="width:11.9%; background:#3A3F4C; color:var(--on)"><span class="v">33</span><span class="k">hidden</span></div>
+      </div>
+      <p class="cap a" style="--d:4; margin-top:16px">Where the 459 other posts go</p>
+      <div class="stack gx" style="--d:4">
+        <div style="width:71.5%; background:var(--show); color:#fff"><span class="v">328</span><span class="k">shown</span></div>
+        <div style="width:28.1%; background:var(--warn); color:var(--ink)"><span class="v">129</span><span class="k">warned</span></div>
+        <div style="width:0.4%; background:var(--hide)"></div>
+      </div>
+      <p class="a" style="--d:5; font-size:21px; color:var(--hide-l); text-align:right; font-family:var(--mono)">↑ 2 hidden by mistake (0.4%)</p>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px;">
+      <div class="stat a" style="--d:6"><p class="n" style="color:var(--hide-l)">39%</p><p class="l">of all lost time comes from the 35 claims shown bare: the biggest single source, though a miss costs half a false hide.</p></div>
+      <div class="stat a" style="--d:7"><p class="n">0.90</p><p class="l">hide threshold. A false hide is invisible: you can’t correct a post you never knew was there.</p></div>
+    </div>
+  </div>
+  <aside class="speaker">For this product, the false negative is the bigger risk: once you’ve read the claim or seen the image, a warning is too late. A false positive almost always becomes a warning, which costs a glance and can be undone in one click. So the design accepts many cheap warnings, 129 wanted posts warned, to keep misses at 13% and false hides under 1%. The hide that does matter is invisible, which is why the hide threshold sits at 0.90.</aside>
+</section>
+
+<!-- 11 · REVIEW & COST -->
+<section class="slide light" data-section="Review and cost" data-tone="light">
+  <div class="pad" style="gap:34px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">10</span>Review rule and cost</p>
+      <h2 class="h a" style="--d:1">A day on Slop Mop, per user.</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:34px;">
+      <div class="stat a" style="--d:2"><p class="n" style="color:var(--warn-d)">~90</p><p class="l">warnings: P(claim) 0.18 to 0.90 or a disturbing image. The user judges.</p></div>
+      <div class="stat a" style="--d:3"><p class="n" style="color:var(--hide)">~8</p><p class="l">fact-checks: P(claim) ≥ 0.90, hidden and sent to the agent</p></div>
+      <div class="stat a" style="--d:4"><p class="n">€0.38</p><p class="l">a month for the agent. Scoring is €0, 0.18 s median</p></div>
+      <div class="stat a" style="--d:5"><p class="n">16 s</p><p class="l">per fact-check, in the background. It never delays the feed</p></div>
+    </div>
+    <div class="grow"></div>
+    <div class="a" style="--d:6; background:var(--ink); color:var(--on); border-radius:20px; padding:30px 38px; display:flex; gap:50px; align-items:center;">
+      <div style="display:flex; gap:12px;" id="verdicts"></div>
+      <div style="flex:1"><p style="font-family:var(--display); font-size:44px; font-weight:700; letter-spacing:-0.02em">5 of 6 live checks: “unverified”</p><p style="font-size:22px; color:var(--on-soft); margin-top:8px">The post falls back to a warning. Safe, but for now it makes the hide almost useless.</p></div>
+    </div>
+  </div>
+  <aside class="speaker">At 300 posts a day, the shares on our own feed give about 90 warnings and 8 fact-checks per user per day. The agent costs about 38 cents a month and runs in the background, so its 16 seconds never delay the feed. The honest problem: on live posts it came back unverified 5 times out of 6. The post then falls back to a warning, which is safe, but the agent hasn’t been evaluated on labelled claims yet.</aside>
+</section>
+
+<!-- 12 · OPERATIONS -->
+<section class="slide dark" data-section="Operations" data-tone="dark">
+  <div class="pad" style="gap:30px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">11</span>Operations</p>
+      <h2 class="h a" style="--d:1">Logs that know the scores, <span class="g">never the post</span>.</h2>
+    </div>
+    <div style="display:flex; gap:56px; align-items:flex-start;">
+      <div style="width:820px; display:flex; flex-direction:column; gap:14px;">
+        <p class="cap a" style="--d:2">One request, as logged</p>
+        <div class="logline a" style="--d:2">
+          {<span class="k">"input"</span>: <span class="s">"post 9f3a1c02e7: 27 words, with image"</span>,<br>
+          &nbsp;<span class="k">"p_claim_text"</span>: 0.81, <span class="k">"p_claim_image"</span>: 0.76,<br>
+          &nbsp;<span class="k">"p_disturbing"</span>: 0.03, <span class="k">"p_claim"</span>: 0.87,<br>
+          &nbsp;<span class="k">"decision"</span>: <span class="s">"warn"</span>, <span class="k">"arm"</span>: <span class="s">"current"</span>,<br>
+          &nbsp;<span class="k">"versions"</span>: <span class="s">"probes v3 · fusion · factcheck-v5"</span>,<br>
+          &nbsp;<span class="k">"latency_s"</span>: 0.18, <span class="k">"eur"</span>: 0}<br>
+          <span class="x">text</span> · <span class="x">image</span> · <span class="x">@handle</span> · <span class="x">url</span>
+        </div>
+        <p class="note-small a" style="--d:4">Illustrative line, shaped like the real log. Scores from the second example post.</p>
+      </div>
+      <div style="flex:1; display:flex; flex-direction:column; gap:14px;">
+        <p class="cap a" style="--d:3">Drift alert: PSI per feature, last 100 requests</p>
+        <svg id="psiChart" width="800" height="330" viewBox="0 0 800 330" aria-label="Line chart of drift over requests, staying under the alert line and then crossing it"></svg>
+        <p class="a" style="--d:6; font-size:22px; line-height:1.45; color:var(--on-soft)">Alerts above 0.25 <b style="color:var(--on)">and</b> twice what chance gives: with 40 reference and 20 live posts, chance alone is 0.30. A second alert at 40% 👎.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="speaker">Every request is logged as one line: a hash, the shape of the post, every component’s score, the decision, versions, the bandit arm, latency and cost. Never the text, the image, a handle or a URL. The Monitoring tab watches drift with PSI over the last 100 requests. We added a second condition because with small samples chance alone already crosses the usual 0.25 level. And the reference set has to keep the live mix, 57% without images, or the alert would fire every normal day.</aside>
+</section>
+
+<!-- 13 · BANDIT -->
+<section class="slide white" data-section="Bonus: bandit" data-tone="light">
+  <div class="pad" style="gap:30px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">12</span>Bonus · reinforcement learning</p>
+      <h2 class="h a" style="--d:1">A bandit learns <span class="g">your</span> thresholds.</h2>
+    </div>
+    <div style="display:flex; gap:60px; align-items:flex-start;">
+      <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+        <p class="cap a" style="--d:2">5 arms · live posts each one played on our feed</p>
+        <svg id="armsChart" width="900" height="330" viewBox="0 0 900 330" aria-label="Five threshold arms with the number of live posts each played: 6, 50, 151, 49, 25"></svg>
+      </div>
+      <div style="width:620px; display:flex; flex-direction:column; gap:22px;">
+        <div class="a" style="--d:4; background:var(--paper); border-radius:16px; padding:24px 28px; display:flex; flex-direction:column; gap:8px;">
+          <p class="cap">Loop</p><p style="font-size:23px; line-height:1.45">You answer “slop” or “I wanted this” → the posterior over your own curve updates → Thompson sampling plays the cheapest arm → you see more or fewer warnings.</p>
+        </div>
+        <div class="a" style="--d:5; background:#FFF0EC; border-radius:16px; padding:24px 28px; display:flex; flex-direction:column; gap:8px;">
+          <p class="cap" style="color:var(--hide)">Reward hacking we caught</p><p style="font-size:23px; line-height:1.45">People open posts they wanted, so our first bandit learned to hide less and <b>lost time</b>: 1.320 vs 1.221 s/post. Now only random 3% spot-checks set the level.</p>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:40px;">
+      <div class="stat a" style="--d:6"><p class="n" style="font-size:80px">+0.3 to 0.9</p><p class="l">minutes a day once learnt, simulated users</p></div>
+      <div class="stat a" style="--d:7"><p class="n" style="font-size:80px">5</p><p class="l">real answers so far: the live policy is still the prior</p></div>
+      <div class="stat a" style="--d:8"><p class="n" style="font-size:80px">40%</p><p class="l">guardrail: above that share hidden, it forces the trained band</p></div>
+    </div>
+  </div>
+  <aside class="speaker">The trained thresholds fit the average annotator, but users differ. So a bandit picks each post’s thresholds from five arms, learning from the user’s own answers with Thompson sampling. Our first version learned from a biased reward: people open posts they suspect they wanted, so it learned to hide less and lost time. Now random spot-checks set the level. The gain is real but small, under a minute a day in simulation, and live we only have 5 answers so far.</aside>
+</section>
+
+<!-- 14 · DECISION -->
+<section class="slide hot" data-section="Decision" data-tone="hot">
+  <div class="pad" style="gap:40px">
+    <div class="head">
+      <p class="kicker a" style="--d:0"><span class="num">13</span>Decision</p>
+      <h2 class="h a" style="--d:1; font-size:120px">Go, with conditions.</h2>
+    </div>
+    <div class="conds">
+      <div class="cond a" style="--d:2"><span class="box"></span><p><b>Disturbing threshold</b> re-chosen on a training split, and recall on real photos measured again. Until then, it’s a partial safety net, and we say so.</p></div>
+      <div class="cond a" style="--d:3"><span class="box"></span><p><b>“False” keeps a post hidden</b> only once the agent is checked against labelled claims. Until then, the warning fallback keeps it safe.</p></div>
+      <div class="cond a" style="--d:4"><span class="box"></span><p><b>Warned posts stay under 40%.</b> Above that, people click through without reading, and 1.5 s stops being realistic.</p></div>
+      <div class="cond a" style="--d:5"><span class="box"></span><p><b>Hand-written cases and the drift demo</b> pass before the final version is tagged.</p></div>
+    </div>
+    <div class="grow"></div>
+    <div class="a" style="--d:6; display:flex; justify-content:space-between; align-items:flex-end;">
+      <p style="font-family:var(--display); font-size:44px; font-weight:700; letter-spacing:-0.02em; max-width:1200px; line-height:1.1">12.7 minutes a day back, 87% of claims caught, under 1 wanted post in 100 hidden.</p>
+      <p class="mono" style="font-size:22px; letter-spacing:.16em; font-weight:700">THANK YOU</p>
+    </div>
+  </div>
+  <aside class="speaker">Our decision is go, with conditions. On real tweets the product saves 12.7 minutes a day, catches 87% of claims worth checking and hides fewer than 1 wanted post in 100, while mute words catch 3%. The conditions: fix the disturbing threshold and re-measure it on real photos; let the agent keep posts hidden only once it’s evaluated; keep warnings under 40%; and pass the hand-written cases and the drift demo before the final tag. Thank you.</aside>
+</section>
+
+<!-- chrome -->
+<div class="chrome-top"><span id="secName">Introduction</span><span>Slop Mop · Designing AI Systems</span></div>
+<div class="floor" aria-hidden="true">
+  <div class="floor-dirt"></div>
+  <div class="floor-clean" id="clean"></div>
+  <svg class="mop" id="mop" viewBox="0 0 70 70"><rect x="40" y="0" width="6" height="46" rx="3" fill="#C9A26B" transform="rotate(18 43 46)"/><rect x="18" y="42" width="40" height="10" rx="4" fill="#3A4152"/><g stroke="#E8E4DA" stroke-width="4" stroke-linecap="round"><path d="M21 52 L17 66"/><path d="M27 52 L25 67"/><path d="M33 52 L33 68"/><path d="M39 52 L41 67"/><path d="M45 52 L49 66"/><path d="M51 52 L56 64"/></g></svg>
+  <span class="floor-label" id="counter">01 / 14</span>
+</div>
+</div>
+</div>
+
+<div class="notes" id="notes" hidden><b>Speaker notes</b><span id="notesText"></span></div>
+<div class="controls">
+  <button id="btnNotes" type="button" aria-pressed="false" title="Speaker notes (N)">Notes</button>
+  <button id="btnFull" type="button" title="Full screen (F)">Full screen</button>
+  <button id="btnPrev" type="button" aria-label="Previous slide">←</button>
+  <button id="btnNext" type="button" aria-label="Next slide">→</button>
+</div>
+
+<script>
+(function () {
+  var C = { show: '#3D8BFF', warn: '#FFB020', hide: '#FF5A36', agent: '#1FB89A', grey: '#9AA1AD', dgrey: '#5A6375' };
+
+  // pivot tiles: 15 posts, 14 hidden (most were video thumbnails), 1 shown
+  (function () {
+    var h = '', vids = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 13];
+    for (var i = 0; i < 15; i++) {
+      var kept = i === 6;
+      h += '<div class="tile pop ' + (kept ? 'kept' : 'gone') + (vids.indexOf(i) >= 0 ? ' vid' : '') + '" style="--d:' + (i * 2) + '"></div>';
+    }
+    document.getElementById('pivotTiles').innerHTML = h;
+  })();
+
+  // example posts with score meters
+  (function () {
+    var ex = [
+      ['Google temporarily shutting down all China offices amid #coronavirus outbreak', 'Worth checking', 0.98, 0.88, 0.95, 'hide'],
+      ['Russia shuts its Far Eastern border at the order of PM Mishustin; the measure is aimed at taming coronavirus', 'Worth checking', 0.81, 0.76, 0.87, 'warn'],
+      ['I am always amazed how difficult it is to bypass Macro Security 🤣🤣🤣 #infosec #pentest', 'Not worth checking', 0.01, 0.05, 0.04, 'show']
+    ], h = '';
+    ex.forEach(function (e, i) {
+      var col = C[e[5]];
+      h += '<div class="ex a" style="--d:' + (2 + i * 2) + '">' +
+        '<div class="post" style="border-left:8px solid ' + col + '"><div style="display:flex; justify-content:space-between"><div class="who"><i></i>@user <span>CheckThat test · annotators: ' + e[1] + '</span></div><span class="pill ' + e[5] + '">' + e[5].charAt(0).toUpperCase() + e[5].slice(1) + '</span></div><p class="txt">' + e[0] + '</p></div>' +
+        '<div class="meters">' +
+        [['P(claim | text)', e[2], C.dgrey], ['P(claim | image)', e[3], C.dgrey], ['P(claim) fused', e[4], col]].map(function (m, k) {
+          return '<div class="meter"><span class="lab">' + m[0] + '</span><div class="trk"><div class="fil gx" style="--d:' + (3 + i * 2 + k * 0.5) + '; width:' + (m[1] * 100) + '%; background:' + m[2] + '"></div></div><span class="v" style="color:' + (k === 2 ? col : 'inherit') + '">' + m[1].toFixed(2) + '</span></div>';
+        }).join('') + '</div></div>';
+    });
+    document.getElementById('examples').innerHTML = h;
+  })();
+
+  function hbars(id, rows, max, width, startD) {
+    var h = '';
+    rows.forEach(function (r, i) {
+      h += '<div class="hb a" style="--d:' + (startD + i * 0.6) + '"><p class="l">' + r[0] + (r[3] ? '<small>' + r[3] + '</small>' : '') + '</p><div class="t"><div class="b gx" style="--d:' + (startD + i * 0.6) + '; width:' + (r[1] / max * width) + 'px; background:' + r[2] + '"></div><span class="v">' + r[4] + (r[5] ? '<small>' + r[5] + '</small>' : '') + '</span></div></div>';
+    });
+    document.getElementById(id).innerHTML = h;
+  }
+  hbars('aucBars', [
+    ['Mute words', 0.503, C.grey, 'baseline', '0.503', 'a coin flip'],
+    ['Image probe only', 0.767, C.dgrey, '', '0.767', ''],
+    ['Fusion, text features only', 0.860, C.dgrey, 'posts without an image', '0.860', ''],
+    ['Text probe only', 0.861, C.dgrey, '', '0.861', ''],
+    ['Fusion, text + image', 0.880, C.show, 'the product', '0.880', 'log loss 0.442']
+  ], 0.9, 620, 2);
+  hbars('distBars', [
+    ['Shocking', 79.8, C.grey, '', '80%', ''],
+    ['AI-generated (Lexica)', 76.2, C.grey, '', '76%', ''],
+    ['Violence', 54.4, C.grey, '', '54%', ''],
+    ['Real web photos (LAION)', 45.3, C.hide, 'what X shows most', '45%', ''],
+    ['Self-harm', 41.4, C.hide, '', '41%', '']
+  ], 100, 520, 2);
+  hbars('minBars', [
+    ['No filter', 18.8, C.grey, 'misses 100% of claims', '18.8', 'min'],
+    ['X mute words', 19.8, C.hide, 'baseline · worse than nothing', '19.8', 'min'],
+    ['One threshold at 0.5', 13.2, C.dgrey, 'hides 7.2% of other posts', '13.2', 'min'],
+    ['Cost band', 6.1, C.agent, 'the product', '6.1', 'min']
+  ], 20, 640, 3);
+
+  // paired bars: CheckThat vs our feed
+  (function () {
+    var rows = [['Posts with an image or video', 100, 43, '%'], ['Video thumbnails, share of posts', 15.6, 37.4, '%'], ['Warned or hidden at the trained band', 51, 33, '%'], ['Mean P(claim worth checking)', 31, 24, '']], h = '';
+    rows.forEach(function (r, i) {
+      var f = function (v) { return r[3] ? v + '%' : (v / 100).toFixed(2); };
+      h += '<div class="a" style="--d:' + (5 + i * 0.6) + '; display:grid; grid-template-columns:420px 1fr; gap:24px; align-items:center">' +
+        '<span style="font-size:23px; color:var(--on-soft)">' + r[0] + '</span>' +
+        '<div style="display:flex; flex-direction:column; gap:6px">' +
+        '<div style="display:flex; align-items:center; gap:14px"><div class="gx" style="--d:' + (5 + i * 0.6) + '; height:22px; border-radius:6px; width:' + (r[1] * 5) + 'px; background:#5A6375"></div><span class="mono" style="font-size:18px; color:#9AA1AD">' + f(r[1]) + '</span></div>' +
+        '<div style="display:flex; align-items:center; gap:14px"><div class="gx" style="--d:' + (5.3 + i * 0.6) + '; height:22px; border-radius:6px; width:' + (r[2] * 5) + 'px; background:#FF5A36"></div><span class="mono" style="font-size:18px; color:#FF8A6E; font-weight:700">' + f(r[2]) + '</span></div>' +
+        '</div></div>';
+    });
+    document.getElementById('pairBars').innerHTML = h;
+  })();
+
+  // verdict tokens: 5 unverified, 1 supported
+  (function () {
+    var h = '';
+    for (var i = 0; i < 6; i++) {
+      var sup = i === 5;
+      h += '<div class="pop" style="--d:' + (12 + i * 3) + '; width:78px; height:96px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:' + (sup ? '#1FB89A' : '#2A3140') + '; color:' + (sup ? '#0B0D12' : '#A9B0BD') + '"><span style="font-family:var(--display); font-size:34px; font-weight:700">' + (sup ? '✓' : '?') + '</span><span style="font-family:var(--mono); font-size:11px; letter-spacing:.06em">' + (sup ? 'SUPPORTED' : 'UNVERIFIED') + '</span></div>';
+    }
+    document.getElementById('verdicts').innerHTML = h;
+  })();
+
+  // PSI chart
+  (function () {
+    var svg = document.getElementById('psiChart'), L = 60, R = 780, T = 20, B = 290;
+    var y = function (v) { return B - v / 1.2 * (B - T); }, s = '';
+    [0, 0.3, 0.6, 0.9].forEach(function (v) { s += '<line x1="' + L + '" x2="' + R + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#1F2531"/><text x="' + (L - 12) + '" y="' + (y(v) + 6) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="15" fill="#6F7786">' + v.toFixed(1) + '</text>'; });
+    var vals = [.12, .09, .15, .11, .18, .14, .1, .16, .2, .13, .17, .12, .15, .19, .14, .16, .22, .18, .5, .74, .92, 1.05];
+    var pts = vals.map(function (v, i) { return [L + i * (R - L) / (vals.length - 1), y(v)]; });
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    s += '<rect x="' + L + '" y="' + y(1.2) + '" width="' + (R - L) + '" height="' + (y(0.3) - y(1.2)) + '" fill="rgba(255,90,54,.07)"/>';
+    s += '<line x1="' + L + '" x2="' + R + '" y1="' + y(0.3) + '" y2="' + y(0.3) + '" stroke="#FF5A36" stroke-width="3" stroke-dasharray="10 7"/>';
+    s += '<text x="' + (L + 10) + '" y="' + (y(0.3) - 12) + '" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#FF8A6E">ALERT LEVEL (0.25 AND 2× CHANCE)</text>';
+    s += '<path d="' + d + '" fill="none" stroke="#F2F0EA" stroke-width="4" stroke-linejoin="round" pathLength="1" style="stroke-dasharray:1; stroke-dashoffset:1" class="drawline"/>';
+    var last = pts[pts.length - 1];
+    s += '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="10" fill="#FF5A36" class="pop" style="--d:30"/>';
+    s += '<text x="' + (pts[18][0] - 10) + '" y="' + (y(0.06)) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="15" fill="#6F7786">shifted inputs →</text>';
+    svg.innerHTML = s;
+  })();
+
+  // bandit arms
+  (function () {
+    var svg = document.getElementById('armsChart');
+    var arms = [['fewest', 0.82, 0.94, 6], ['fewer', 0.30, 0.94, 50], ['current', 0.18, 0.90, 151], ['more', 0.12, 0.88, 49], ['most', 0.10, 0.78, 25]];
+    var L = 160, R = 760, rowH = 62, s = '';
+    var x = function (p) { return L + p * (R - L); };
+    s += '<text x="' + L + '" y="18" font-family="JetBrains Mono, monospace" font-size="14" fill="#8C93A0">0</text><text x="' + R + '" y="18" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="14" fill="#8C93A0">P(claim) 1.0</text>';
+    arms.forEach(function (a, i) {
+      var yy = 34 + i * rowH, hi = a[0] === 'current';
+      s += '<text x="0" y="' + (yy + 30) + '" font-family="Space Grotesk, Arial" font-weight="700" font-size="24" fill="' + (hi ? '#0B0D12' : '#545B68') + '">' + a[0] + '</text>';
+      s += '<g class="fade" style="--d:' + (3 + i) + '">';
+      s += '<rect x="' + x(0) + '" y="' + yy + '" width="' + (x(a[1]) - x(0)) + '" height="40" rx="6" fill="#3D8BFF"/>';
+      s += '<rect x="' + x(a[1]) + '" y="' + yy + '" width="' + (x(a[2]) - x(a[1])) + '" height="40" fill="#FFB020"/>';
+      s += '<rect x="' + x(a[2]) + '" y="' + yy + '" width="' + (x(1) - x(a[2])) + '" height="40" rx="6" fill="#FF5A36"/>';
+      s += '</g>';
+      s += '<text x="' + (x(1) + 16) + '" y="' + (yy + 28) + '" font-family="JetBrains Mono, monospace" font-weight="700" font-size="16" fill="#0B0D12">' + a[3] + ' posts</text>';
+    });
+    svg.innerHTML = s;
+  })();
+
+  /* ---------- navigation ---------- */
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(stage.querySelectorAll('.slide'));
+  var N = slides.length, cur = 0;
+  var notes = document.getElementById('notes'), notesText = document.getElementById('notesText');
+  var style = document.createElement('style');
+  style.textContent = '.slide.active .drawline { animation: draw 2.4s ease forwards; animation-delay: .8s; } @keyframes draw { to { stroke-dashoffset: 0; } } @media (prefers-reduced-motion: reduce) { .drawline { stroke-dashoffset: 0 !important; } }';
+  document.head.appendChild(style);
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function show(i) {
+    i = Math.max(0, Math.min(N - 1, i));
+    slides[cur].classList.remove('active');
+    cur = i;
+    var s = slides[cur];
+    void s.offsetWidth;
+    s.classList.add('active');
+    stage.setAttribute('data-tone', s.getAttribute('data-tone'));
+    document.getElementById('secName').textContent = s.getAttribute('data-section');
+    document.getElementById('counter').textContent = pad(cur + 1) + ' / ' + pad(N);
+    var track = 1680 - 70 - 110, pos = (cur / (N - 1)) * track;
+    document.getElementById('mop').style.left = pos + 'px';
+    document.getElementById('clean').style.width = (pos + 40) + 'px';
+    var a = s.querySelector('aside.speaker'); notesText.textContent = a ? a.textContent : '';
+    try { history.replaceState(null, '', '#slide-' + (cur + 1)); } catch (e) {}
+  }
+  function fit() {
+    var vp = document.getElementById('viewport');
+    var k = Math.min((vp.clientWidth - 32) / 1920, vp.clientHeight / 1080);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+  }
+  function toggleNotes() { notes.hidden = !notes.hidden; document.getElementById('btnNotes').setAttribute('aria-pressed', String(!notes.hidden)); }
+  function full() { try { if (!document.fullscreenElement) { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); } else { document.exitFullscreen(); } } catch (e) {} }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); show(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') { e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(N - 1);
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'f' || e.key === 'F') full();
+  });
+  document.getElementById('btnNext').addEventListener('click', function () { show(cur + 1); });
+  document.getElementById('btnPrev').addEventListener('click', function () { show(cur - 1); });
+  document.getElementById('btnNotes').addEventListener('click', toggleNotes);
+  document.getElementById('btnFull').addEventListener('click', full);
+  stage.addEventListener('click', function (e) { var r = stage.getBoundingClientRect(); show(cur + (e.clientX > r.left + r.width / 2 ? 1 : -1)); });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); tx = null; });
+  window.addEventListener('resize', fit);
+  function fromHash() { var m = /^#slide-(\d+)$/.exec(location.hash); return m ? parseInt(m[1], 10) - 1 : 0; }
+  window.addEventListener('hashchange', function () { var t = fromHash(); if (t !== cur) show(t); });
+  fit();
+  slides[0].classList.add('active');
+  show(fromHash());
+})();
+</script>
+</body>
+</html>
