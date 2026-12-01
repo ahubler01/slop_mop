@@ -9,7 +9,7 @@
 | Armand | ahubler01 | |
 | James | jhaunso | Evaluation |
 | Samer | | |
-| Juan | | |
+| Juan | JuanDiazBernardo1234 | Evaluation results in the report |
 | Leopoldo | lsirolliieu2022 | Presentation |
 
 ## Log
@@ -21,3 +21,4 @@
 | 2026-11-30 | Armand | First push of the product code |
 | 2026-11-30 | James | Evaluation: 32 cases, drift reference and shifted sets, fact-check labels, LLM judge, alert thresholds |
 | 2026-12-01 | Leopoldo | Presentation slides (built with Claude) |
+| 2026-12-01 | Juan | Checked the report and updated it with the evaluation and drift results |

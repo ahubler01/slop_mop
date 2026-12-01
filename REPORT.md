@@ -147,7 +147,7 @@ The disturbing probe needs a closer look, since its errors are the ones that can
 
 The threshold started at 0.49, where 5% of safe test images are flagged and 79% of disturbing ones are caught. On our own feed it blurred meme graphics (a picture of laughing emojis was read as violence), so we raised it to 0.72, where 3% of safe images are flagged and 66% of disturbing ones are caught. Two limits apply. The threshold was set on the test images themselves, so the recall is slightly optimistic and should be re-measured with a threshold chosen on a split of the training images. The second limit weighs more for this product: on real photos, which is what X mostly shows, fewer than half of the disturbing images (45%) are now caught.
 
-The fact-check agent has not been evaluated on labelled claims yet. In live use it ran on 6 hidden posts and returned "unverified" 5 times and "supported" once, never "false" or "misleading". Its explanations are free text, so the LLM judge required by the brief still has to be built and checked against our own labels (_to do: `eval/human_labels.csv`_).
+The fact-check agent was run on the hand-written cases and returned 27 verdicts: 15 supported, 7 misleading, 2 no claim, 2 unverified and 1 false. We labelled each verdict as correct or wrong: 20 were correct and 7 wrong. The LLM judge agreed with our labels on 15 of the 27 verdicts (56%), with a Cohen's kappa of -0.18, which is no better than chance. It marked 22 verdicts as correct, including all 7 that we had labelled wrong, so it is too lenient to replace our own labels. A check costs on average 3,872 tokens, €0.0056 and 39.9 seconds. In live use on our X feed the agent ran on 6 hidden posts and returned "unverified" 5 times and "supported" once.
 
 ### End to end
 
@@ -173,14 +173,17 @@ The chain without the agent was run on the 736 test posts, since the CheckThat l
 
 Mute words lose more time than no filter because they hide 12 wanted posts for every 9 claims they catch. The single threshold catches about half of the claims but hides 7% of the other posts. The band moves most of the uncertain posts into a warning, which is why its precision is lower and its false-hide rate falls from 7.2% to 0.4%.
 
-Hand-written cases (`eval/cases.csv`, 30 or more, at least 5 hard, 5 review and 3 out of scope): _to fill in by the team after running `uv run python main.py evaluate`._
+Hand-written cases (`eval/cases.csv`, 32 cases). The product was run on every case and compared with the mute-words baseline.
 
 | Kind         | Cases | Correct (product) | Correct (mute words) | Sent to review |
 | ------------ | ----- | ----------------- | -------------------- | -------------- |
-| normal       |       |                   |                      |                |
-| hard         |       |                   |                      |                |
-| review       |       |                   |                      |                |
-| out_of_scope |       |                   |                      |                |
+| normal       | 16    | 15 (93.8%)        | 8 (50.0%)            | 2              |
+| hard         | 6     | 4 (66.7%)         | 0 (0.0%)             | 1              |
+| review       | 6     | 2 (33.3%)         | 1 (16.7%)            | 2              |
+| out_of_scope | 4     | 3 (75.0%)         | 1 (25.0%)            | 0              |
+| all          | 32    | 24 (75.0%)        | 10 (31.2%)           | 5              |
+
+The product handles 75% of the cases correctly against 31% for mute words. It is weakest on the review cases, where it gets 2 of 6 right and sends only 2 to a person. The wrong cases are c08, h05, h06, r01, r02, r03, r06 and o03.
 
 ### Which error matters more
 
@@ -220,9 +223,11 @@ Every request is logged as one line, and nothing in it can identify a person or 
 | Feedback (separate file) | The user's label (slop / wanted), where it came from, the reward                                                |
 | Events (separate file)   | Show clicks, fact-check verdicts as they land                                                                   |
 
-The Monitoring tab plots, per hour, the share of posts sent to review, the share of 👎 among rated requests and the mean confidence. The drift check computes the PSI of each logged feature over the last 100 requests against a reference set, with five quantile bins, and stays silent below 20 requests. It alerts when the PSI exceeds both 0.25, the usual level for a large shift, and twice what chance alone gives for the two sample sizes, (bins - 1) x (1/n reference + 1/n live). We added the second condition because, with 40 reference posts and 20 live ones, chance alone already gives 0.30. A second alert fires when more than 40% of at least 20 rated requests are 👎.
+The Monitoring tab plots, per hour, the share of posts sent to review, the share of 👎 among rated requests and the mean confidence. The drift check computes the PSI of each logged feature over the last 100 requests against a reference set, with five quantile bins, and stays silent below 20 requests. It alerts when the PSI exceeds both 0.25, the usual level for a large shift, and 3 times what chance alone gives for the two sample sizes, (bins - 1) x (1/n reference + 1/n live). We added the second condition because, with 40 reference posts and 20 live ones, chance alone already gives 0.30. A second alert fires when more than 40% of at least 20 rated requests are 👎.
 
-The comparison in the Data section is the main lesson for the reference set. If the reference is drawn from CheckThat posts, which all have an image, the image features will alert on every normal day of our feed. The reference set must therefore keep the live share of posts without images (about 57%) and of videos. _To do by the team: `eval/reference.csv`, `eval/shifted.csv`, then `uv run python main.py reference` and `main.py drift-demo`, with the alert firing on the shifted inputs and the false-alarm rate on normal inputs reported here._ The thresholds in `monitor.py` are still marked as placeholders until that run confirms them.
+The comparison in the Data section is the main lesson for the reference set. If the reference is drawn from CheckThat posts, which all have an image, the image features will alert on every normal day of our feed. The reference set must therefore keep the live share of posts without images (about 57%) and of videos. 
+
+We ran `uv run python main.py drift-demo` on 16 normal inputs and 12 inputs shifted on purpose. The alert fires when a feature's PSI exceeds 0.25 and also 3 times the PSI expected by chance for the two sample sizes, which gave thresholds of 0.95 for the normal batch and 1.2 for the shifted one. On the normal inputs no feature alerted, and the highest PSI was 0.50, for confidence. On the shifted inputs three features alerted: the share of posts with an image (PSI 7.64), P(claim | image) (2.13) and P(disturbing) (2.25). The alert therefore stays quiet on normal inputs and fires on shifted ones. The false-alarm rate was measured on a single batch of 16 normal inputs, so it is a first check and not a stable estimate.
 
 ## Failures
 
