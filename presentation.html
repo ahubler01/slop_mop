@@ -316,14 +316,16 @@ p, h1, h2, h3 { margin: 0; }
   </div>
 </section>
 
-<!-- 5 · EXAMPLES -->
-<section class="slide white" data-section="Three test posts" data-tone="light">
-  <div class="pad" style="gap:30px">
+<!-- 5 · LIVE DEMO -->
+<section class="slide dark" data-section="Live demo" data-tone="dark">
+  <div class="pad" style="gap:22px">
     <div class="head">
-      <p class="kicker a" style="--d:0"><span class="num">04</span>Three test posts</p>
-      <h2 class="h a" style="--d:1">Fused scores separate a hide, a warning and a show</h2>
+      <p class="kicker a" style="--d:0"><span class="num">04</span>Live demo</p>
+      <h2 class="h a" style="--d:1">Slop Mop <span class="g">live on X</span></h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:34px;" id="examples"></div>
+    <div class="a" style="--d:2; display:flex; justify-content:center;">
+      <video id="demoVideo" onclick="event.stopPropagation()" src="presentation_assets/slopmop_demo.mp4" muted playsinline controls preload="auto" style="height:680px; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.5)"></video>
+    </div>
   </div>
 </section>
 
@@ -579,25 +581,6 @@ p, h1, h2, h3 { margin: 0; }
     document.getElementById('pivotTiles').innerHTML = h;
   })();
 
-  // example posts with score meters
-  (function () {
-    var ex = [
-      ['Google temporarily shutting down all China offices amid #coronavirus outbreak', 'Worth checking', 0.98, 0.88, 0.95, 'hide'],
-      ['Russia shuts its Far Eastern border at the order of PM Mishustin; the measure is aimed at taming coronavirus', 'Worth checking', 0.81, 0.76, 0.87, 'warn'],
-      ['I am always amazed how difficult it is to bypass Macro Security 🤣🤣🤣 #infosec #pentest', 'Not worth checking', 0.01, 0.05, 0.04, 'show']
-    ], h = '';
-    ex.forEach(function (e, i) {
-      var col = C[e[5]];
-      h += '<div class="ex a" style="--d:' + (2 + i * 2) + '">' +
-        '<div class="post" style="border-left:8px solid ' + col + '"><div style="display:flex; justify-content:space-between"><div class="who"><i></i>@user <span>CheckThat test · annotators: ' + e[1] + '</span></div><span class="pill ' + e[5] + '">' + e[5].charAt(0).toUpperCase() + e[5].slice(1) + '</span></div><p class="txt">' + e[0] + '</p></div>' +
-        '<div class="meters">' +
-        [['P(claim | text)', e[2], C.dgrey], ['P(claim | image)', e[3], C.dgrey], ['P(claim) fused', e[4], col]].map(function (m, k) {
-          return '<div class="meter"><span class="lab">' + m[0] + '</span><div class="trk"><div class="fil gx" style="--d:' + (3 + i * 2 + k * 0.5) + '; width:' + (m[1] * 100) + '%; background:' + m[2] + '"></div></div><span class="v" style="color:' + (k === 2 ? col : 'inherit') + '">' + m[1].toFixed(2) + '</span></div>';
-        }).join('') + '</div></div>';
-    });
-    document.getElementById('examples').innerHTML = h;
-  })();
-
   function hbars(id, rows, max, width, startD) {
     var h = '';
     rows.forEach(function (r, i) {
@@ -705,6 +688,7 @@ p, h1, h2, h3 { margin: 0; }
     var s = slides[cur];
     void s.offsetWidth;
     s.classList.add('active');
+    document.querySelectorAll('video').forEach(function (v) { if (s.contains(v)) { v.currentTime = 0; v.play().catch(function () {}); } else { v.pause(); } });
     stage.setAttribute('data-tone', s.getAttribute('data-tone'));
     document.getElementById('secName').textContent = s.getAttribute('data-section');
     document.getElementById('counter').textContent = pad(cur + 1) + ' / ' + pad(N);
