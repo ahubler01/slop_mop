@@ -94,34 +94,73 @@
     }
   },
   "test_decisions": {
+    "no filter": {
+      "seconds_per_post": 3.764,
+      "missed_rate": 1.0,
+      "false_hide_rate": 0.0,
+      "blur_share": 0.0,
+      "minutes_lost_per_day": 18.818,
+      "minutes_saved_vs_no_filter": 0.0,
+      "saved_ci_low": NaN,
+      "saved_ci_high": NaN,
+      "saved_vs_warn_all_ci_low": NaN,
+      "saved_vs_warn_all_ci_high": NaN
+    },
     "mute words": {
       "seconds_per_post": 3.967,
       "missed_rate": 0.968,
       "false_hide_rate": 0.026,
       "blur_share": 0.0,
-      "minutes_lost_per_day": 19.837
+      "minutes_lost_per_day": 19.837,
+      "minutes_saved_vs_no_filter": -1.019,
+      "saved_ci_low": NaN,
+      "saved_ci_high": NaN,
+      "saved_vs_warn_all_ci_low": NaN,
+      "saved_vs_warn_all_ci_high": NaN
+    },
+    "warn every post": {
+      "seconds_per_post": 1.5,
+      "missed_rate": 0.0,
+      "false_hide_rate": 0.0,
+      "blur_share": 1.0,
+      "minutes_lost_per_day": 7.5,
+      "minutes_saved_vs_no_filter": 11.318,
+      "saved_ci_low": NaN,
+      "saved_ci_high": NaN,
+      "saved_vs_warn_all_ci_low": NaN,
+      "saved_vs_warn_all_ci_high": NaN
     },
     "one threshold (0.5)": {
       "seconds_per_post": 2.649,
       "missed_rate": 0.466,
       "false_hide_rate": 0.072,
       "blur_share": 0.0,
-      "minutes_lost_per_day": 13.247
+      "minutes_lost_per_day": 13.247,
+      "minutes_saved_vs_no_filter": 5.571,
+      "saved_ci_low": NaN,
+      "saved_ci_high": NaN,
+      "saved_vs_warn_all_ci_low": NaN,
+      "saved_vs_warn_all_ci_high": NaN
     },
     "cost band (the product)": {
       "seconds_per_post": 1.219,
       "missed_rate": 0.126,
       "false_hide_rate": 0.004,
       "blur_share": 0.459,
-      "minutes_lost_per_day": 6.094
+      "minutes_lost_per_day": 6.094,
+      "minutes_saved_vs_no_filter": 12.724,
+      "saved_ci_low": 11.09,
+      "saved_ci_high": 14.361,
+      "saved_vs_warn_all_ci_low": 0.543,
+      "saved_vs_warn_all_ci_high": 2.228
     }
   },
   "disturbing_C": 0.01,
   "disturbing_auc_test": 0.9590953453453454,
   "disturbing_ap_test": 0.9078901556291386,
+  "disturbing_false_alarm_rate": 0.03,
+  "disturbing_recall_at_false_alarm_rate": 0.6576576576576577,
   "t_disturbing": 0.7184288501739502,
   "disturbing_n_train": 3463,
-  "disturbing_n_test": 822,
-  "disturbing_false_alarm_rate": 0.03,
-  "disturbing_recall_at_false_alarm_rate": 0.6576576576576577
+  "disturbing_n_test": 822
 }

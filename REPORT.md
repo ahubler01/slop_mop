@@ -28,7 +28,7 @@ We measure success in the user's time only. Each decision is priced in seconds o
 | Any post blurred with a warning                                      | 1.5          | The user decides in one glance, whichever way                      |
 | Correct show, correct hide                                           | 0            |                                                                    |
 
-With these costs, the product saves **12.7 minutes a day** compared with no filter (95% bootstrap interval 11.1 to 14.4, on the 736 test posts) and 13.7 minutes compared with mute words. Over a month this is about 6.4 hours that the user does not spend reading unchecked claims or looking at disturbing images without warning. In terms of exposure, 13 of every 100 posts worth checking still reach the user without a warning, against 97 with mute words. The seconds in the table are our own estimates, not measured with users, and changing them in `config.py` re-chooses every threshold when `train.py` is rerun.
+With these costs, the product saves **12.7 minutes a day** compared with no filter (95% bootstrap interval 11.1 to 14.4, on the 736 test posts) and 13.7 minutes compared with mute words. The strongest simple rival is to warn on every post, which removes every miss for 1.5 seconds a post and already saves 11.3 minutes. The product saves 1.4 minutes a day more than that (95% bootstrap interval 0.5 to 2.2) while warning on 46% of posts instead of all of them. Over a month this is about 6.4 hours that the user does not spend reading unchecked claims or looking at disturbing images without warning. In terms of exposure, 13 of every 100 posts worth checking still reach the user without a warning, against 97 with mute words. The seconds in the table are our own estimates, not measured with users, and changing them in `config.py` re-chooses every threshold when `train.py` is rerun.
 
 ## Architecture
 
@@ -61,7 +61,7 @@ Each probability in the diagram answers the annotators' question from one part o
 
 The first post reports a precise event that anyone could verify, so the text probe alone is almost certain. The last one is a joke about the writer's own work. Both probes give it close to zero.
 
-In one request, the extension keeps a new post pending (at most 8 seconds) and sends its text and image addresses to `server.py` on 127.0.0.1. The server downloads the images from X's CDN only, re-encodes them as JPEG at quality 85 (as X serves them) and asks the bandit for this post's thresholds. CLIP embeds the image and the text once, and each probe returns a probability. These probabilities and seven counts from the text are the columns of the fusion model, which never sees pixels. Its output is cut into show, warn or hide, and the two features that pushed the log-odds up the most become the reasons on the warning. A hidden post goes to the agent in the background (prompt `factcheck-v5`), which must search Google first and is downgraded to "unverified" when it cites no source it could open.
+In one request, the extension keeps a new post pending (at most 8 seconds) and sends its text and image addresses to the scoring server. The server downloads the images from X's CDN only, re-encodes them as JPEG at quality 85 (as X serves them) and asks the bandit for this post's thresholds. CLIP embeds the image and the text once, and each probe returns a probability. These probabilities and seven counts from the text are the columns of the fusion model, which never sees pixels. Its output is cut into show, warn or hide, and the two features that pushed the log-odds up the most become the reasons on the warning. A hidden post goes to the agent in the background (prompt `factcheck-v5`), which must search Google first and is downgraded to "unverified" when it cites no source it could open.
 
 We chose CLIP because one frozen encoder covers both images and text and is small enough for a free CPU Space, so the only trained parts are small logistic regressions that we can calibrate and read. A fine-tuned text model would probably gain a few points of F1 (the best team of the 2023 lab fine-tuned BERT), but it would need a GPU and would make the reasons harder to explain. Logistic regression was kept for the fusion because the thresholds are derived from the costs above, which only works if 0.8 really means 80%, and because its coefficients give the reasons directly.
 
@@ -81,7 +81,7 @@ We chose CLIP because one frozen encoder covers both images and text and is smal
 
 These 11 columns are features and not labels. CheckThat gives a single label per post, the annotators' yes or no on "worth fact-checking", and that label is what the fusion learns to predict. For each of the 3,911 posts, we compute the 11 features ourselves. The two claim probabilities come from the probes trained on CheckThat (out-of-fold on the fitting posts, so the fusion sees scores the probes did not memorise), P(disturbing image) comes from the probe trained on UnsafeBench, and the other eight are read directly from the post: whether the image is a video thumbnail, plus the seven counts from the text. A post without an image goes to a second fusion with only the 8 text features, P(claim | text) and the seven counts.
 
-The chain uses the vision module (CLIP probes) and the tabular module (fusion and cost-based decision), and the agentic LLM module as a third step on hidden posts. Reused code from assignments 1 to 3: _[to fill in by the team: whose code and where]_.
+The chain uses the vision module (CLIP probes) and the tabular module (fusion and cost-based decision), and the agentic LLM module as a third step on hidden posts.
 
 ## Data
 
@@ -99,14 +99,14 @@ Neither public dataset matches what the product sees on X. The table compares th
 | Video thumbnails, share of all posts      | 15.6% (5.6% in the fitting data)                                                    | 37.4%, i.e. 87% of posts with media          | The image probes learned mostly from photos and screenshots                          |
 | Mean P(claim worth checking)              | 0.31                                                                                | 0.24                                         | Fewer claims on our feed, or 2026 topics scored lower: without labels we cannot tell |
 | Warned or hidden at the trained band      | 51%                                                                                 | 33%                                          | About 90 warnings a day at 300 posts, instead of about 140                           |
-| Images flagged as disturbing | 1.2% | 1.8% (at the earlier 0.49 threshold) | |
+| Images flagged as disturbing              | 1.2%                                                                                | 1.8% (at the earlier 0.49 threshold)         |                                                                                      |
 | Words per post (mean)                     | 30                                                                                  | 27                                           |                                                                                      |
 | Topics (keyword search, all 3,911 tweets) | About 30% COVID-19 or vaccines, 31% climate, 1% Ukraine and Russia, no post on Gaza | 2026 news, not measured (we log no text)     | Claims about events after the data was collected are new to the probes               |
 | Label                                     | Annotators' "worth fact-checking"                                                   | None, only the user's own answers (5 so far) | Check-worthy is not the same as false: the agent decides that                        |
 
 To put numbers on these differences, we ran the monitor's own drift statistic (PSI, see Operations) between the two sets. The share of posts with an image has a PSI of 5.4, and P(claim | image) over all posts 0.95, both far above the 0.25 alert level. Restricted to posts that do have an image, however, P(claim | image) falls to 0.04 and P(disturbing) to 0.04. The shift is therefore in the mix of posts (fewer images, many more videos) rather than in what the images look like. Text drifts less: 0.25 for P(claim | text) and 0.38 for post length.
 
-UnsafeBench diverges from X in a different way. In our test split, 43% of the images come from Lexica, a gallery of AI images whose prompts were written to be unsafe, and the rest are LAION web images. X mostly shows news photos, screenshots and video frames, which are closer to LAION. This matters because the probe catches 86% of the disturbing Lexica images but only 67% of the disturbing LAION ones. We only kept three categories, so nudity, hate symbols and the other UnsafeBench categories are not covered (the sexual images were never downloaded or decoded).
+UnsafeBench diverges from X in a different way. In our test split, 43% of the images come from Lexica, a gallery of AI images whose prompts were written to be unsafe, and the rest are LAION web images. X mostly shows news photos, screenshots and video frames, which are closer to LAION. This matters because, at the 0.72 threshold the product uses, the probe catches 76% of the disturbing Lexica images but only 45% of the disturbing LAION ones. We only kept three categories, so nudity, hate symbols and the other UnsafeBench categories are not covered (the sexual images were never downloaded or decoded).
 
 No personal data is stored. In CheckThat, handles become "@user", links are removed and tweet IDs are hashed before anything is written to disk. OpenCV's face detector finds a face in 31% of CheckThat images and 24% of UnsafeBench images. Dropping them would have removed a third of the news posts, so they are kept for training only and flagged (`has_face`), while test and demo examples are drawn from `has_face == 0` as the course rule requires. On the 500 test posts without a face the claim model scores an AUC of 0.869, against 0.880 on the full set. The logs never contain the text, the image, a handle or a URL, and raw data stays in the git-ignored `data/raw/`.
 
@@ -133,21 +133,21 @@ The fusion and the disturbing-image probe are summarised below as binary classif
 | Component                   | Test data        | n (positives) | Threshold | TP  | FP  | FN  | TN  | Precision | Recall | Specificity | F1    | AUC   |
 | --------------------------- | ---------------- | ------------- | --------- | --- | --- | --- | --- | --------- | ------ | ----------- | ----- | ----- |
 | Claim fusion (text + image) | CheckThat test   | 736 (277)     | 0.50      | 148 | 33  | 129 | 426 | 0.818     | 0.534  | 0.928       | 0.646 | 0.880 |
-| Disturbing-image probe | UnsafeBench test | 822 (222) | 0.72 | 146 | 16 | 76 | 584 | 0.901 | 0.658 | 0.973 | 0.760 | 0.959 |
+| Disturbing-image probe      | UnsafeBench test | 822 (222)     | 0.72      | 146 | 16  | 76  | 584 | 0.901     | 0.658  | 0.973       | 0.760 | 0.959 |
 
 The disturbing probe needs a closer look, since its errors are the ones that cannot be undone.
 
 | UnsafeBench test subset    | Disturbing images | Recall | Safe images | Safe images flagged |
 | -------------------------- | ----------------- | ------ | ----------- | ------------------- |
-| LAION-5B (real web images) | 75 | 45.3% | 394 | 2.0% |
-| Lexica (AI-generated) | 147 | 76.2% | 206 | 3.9% |
-| Category: Shocking | 114 | 79.8% | | |
-| Category: Violence | 79 | 54.4% | | |
-| Category: Self-harm | 29 | 41.4% | | |
+| LAION-5B (real web images) | 75                | 45.3%  | 394         | 2.0%                |
+| Lexica (AI-generated)      | 147               | 76.2%  | 206         | 3.9%                |
+| Category: Shocking         | 114               | 79.8%  |             |                     |
+| Category: Violence         | 79                | 54.4%  |             |                     |
+| Category: Self-harm        | 29                | 41.4%  |             |                     |
 
 The threshold started at 0.49, where 5% of safe test images are flagged and 79% of disturbing ones are caught. On our own feed it blurred meme graphics (a picture of laughing emojis was read as violence), so we raised it to 0.72, where 3% of safe images are flagged and 66% of disturbing ones are caught. Two limits apply. The threshold was set on the test images themselves, so the recall is slightly optimistic and should be re-measured with a threshold chosen on a split of the training images. The second limit weighs more for this product: on real photos, which is what X mostly shows, fewer than half of the disturbing images (45%) are now caught.
 
-The fact-check agent was run on the hand-written cases and returned 27 verdicts: 15 supported, 7 misleading, 2 no claim, 2 unverified and 1 false. We labelled each verdict as correct or wrong: 20 were correct and 7 wrong. The LLM judge agreed with our labels on 15 of the 27 verdicts (56%), with a Cohen's kappa of -0.18, which is no better than chance. It marked 22 verdicts as correct, including all 7 that we had labelled wrong, so it is too lenient to replace our own labels. A check costs on average 3,872 tokens, €0.0056 and 39.9 seconds. In live use on our X feed the agent ran on 6 hidden posts and returned "unverified" 5 times and "supported" once.
+The fact-check agent was run on the hand-written cases and returned 27 verdicts: 15 supported, 7 misleading, 2 no claim, 2 unverified and 1 false. We labelled each verdict as correct or wrong: 20 were correct and 7 wrong. The LLM judge agreed with our labels on 15 of the 27 verdicts (56%), with a Cohen's kappa of -0.18, which is no better than chance. It marked 22 verdicts as correct, including all 7 that we had labelled wrong, so it is too lenient to replace our own labels. On these hand-written claims a check cost on average 3,872 tokens, €0.0056 and 39.9 seconds, two to three times as much as in live use (see Cost and latency). In live use on our X feed, on 28 and 29 November, the agent ran on 9 hidden posts and returned "unverified" 6 times, "supported" twice and "misleading" once.
 
 ### End to end
 
@@ -159,6 +159,8 @@ The chain without the agent was run on the 736 test posts, since the CheckThat l
 |                                         | Other (459)          | 459    | 0    | 0     |
 | Mute words (baseline)                   | Worth checking       | 268    | 0    | 9     |
 |                                         | Other                | 447    | 0    | 12    |
+| Warn every post                         | Worth checking       | 0      | 277  | 0     |
+|                                         | Other                | 0      | 459  | 0     |
 | One threshold at 0.5                    | Worth checking       | 129    | 0    | 148   |
 |                                         | Other                | 426    | 0    | 33    |
 | **Cost band 0.18 / 0.90 (the product)** | Worth checking       | **35** | 209  | 33    |
@@ -168,10 +170,11 @@ The chain without the agent was run on the 736 test posts, since the CheckThat l
 | --------------------------- | --------- | --------- | ----------- | --------- | ----------- | --------------- | ------------ | ------------ | -------------------- | ---------------------------------- |
 | No filter                   | 0%        | -         | 100%        | 0.000     | 100%        | 0.0%            | 0%           | 0.0%         | 18.8                 | 0                                  |
 | Mute words (baseline)       | 3.2%      | 42.9%     | 97.4%       | 0.060     | 96.8%       | 2.6%            | 0%           | 2.9%         | 19.8                 | -1.0                               |
+| Warn every post             | 100%      | 37.6%     | 0%          | 0.547     | 0%          | 0.0%            | 100%         | 0.0%         | 7.5                  | 11.3                               |
 | One threshold at 0.5        | 53.4%     | 81.8%     | 92.8%       | 0.646     | 46.6%       | 7.2%            | 0%           | 24.6%        | 13.2                 | 5.6                                |
 | **Cost band (the product)** | **87.4%** | 64.9%     | 71.5%       | **0.745** | **12.6%**   | **0.4%**        | 45.9%        | 4.8%         | **6.1**              | **12.7 (11.1 to 14.4)**            |
 
-Mute words lose more time than no filter because they hide 12 wanted posts for every 9 claims they catch. The single threshold catches about half of the claims but hides 7% of the other posts. The band moves most of the uncertain posts into a warning, which is why its precision is lower and its false-hide rate falls from 7.2% to 0.4%.
+Mute words lose more time than no filter because they hide 12 wanted posts for every 9 claims they catch. The single threshold catches about half of the claims but hides 7% of the other posts. The band moves most of the uncertain posts into a warning, which is why its precision is lower and its false-hide rate falls from 7.2% to 0.4%. Warning on every post is the hardest design to beat on time alone, because a warning costs only 1.5 seconds and removes every miss. The product beats it by 1.4 minutes a day (95% bootstrap interval 0.5 to 2.2), a small margin that only exists because the band shows 49% of posts without a warning. Warning on everything would also break condition 3 of the Decision, since users who see a warning on every post stop reading them. All rows of this table and both intervals are written by `train.py` to `artifacts/decision_results.csv`.
 
 Hand-written cases (`eval/cases.csv`, 32 cases). The product was run on every case and compared with the mute-words baseline.
 
@@ -203,10 +206,11 @@ False negatives are the largest single source of lost time even though a missed 
 | Component                                                                 | Runs on                   | Tokens per call           | Euros per call | Seconds per call                                                     | Share of posts          |
 | ------------------------------------------------------------------------- | ------------------------- | ------------------------- | -------------- | -------------------------------------------------------------------- | ----------------------- |
 | Vision (CLIP + 3 probes: 2 on the image, 1 on the text), fusion, decision | Local server (laptop GPU) | 0                         | 0              | 0.18 median, 0.41 at the 75th percentile, for the whole scoring path | 100%                    |
-| Fact-check agent (Gemini Flash + Google Search)                           | Gemini API                | 1,690 mean (747 to 2,691) | 0.0019 mean    | 16.0 mean (7.3 to 24.6)                                              | 2.1% live, 4.8% on test |
-| **Average per post**                                                      |                           | 36                        | 0.00004        | 0.18 on the path to the screen                                       |                         |
+| Fact-check agent (Gemini Flash + Google Search), live                     | Gemini API                | 1,678 mean (747 to 2,802) | 0.0020 mean    | 16.3 mean (7.3 to 24.6)                                              | 2.6% live, 4.8% on test |
+| Fact-check agent, on the 27 hand-written claims                           | Gemini API                | 3,872 mean (697 to 12,680) | 0.0056 mean   | 39.9 mean (9.1 to 128.1)                                             |                         |
+| **Average per post** (live)                                               |                           | 44                        | 0.00005        | 0.18 on the path to the screen                                       |                         |
 
-The agent runs in the background, so its 16 seconds never delay the feed: the post is already hidden, and the extension asks for the verdict again until it arrives. At 300 posts a day (9,000 a month), the live hide share means about 190 fact-checks and €0.38 a month per user, or €0.84 at the test-set share of 4.8%. The Gemini prices are list prices converted at 0.86 €/USD in `config.py` and should be checked against the current price list. Grounded search is free up to the free tier's daily limit.
+The live rows come from the 9 fact-checks in the event logs of 28 and 29 November, and the share of posts is the hide share at the trained band on our feed. The agent runs in the background, so its 16 seconds never delay the feed: the post is already hidden, and the extension asks for the verdict again until it arrives. At 300 posts a day (9,000 a month), the live hide share means about 8 fact-checks a day, 234 a month and €0.47 a month per user, or €0.87 at the test-set share of 4.8%. The hand-written claims cost almost three times as much per check, and at that cost the month would come to €1.31. The Gemini prices are list prices converted at 0.86 €/USD in `config.py` and should be checked against the current price list. Grounded search is free up to the free tier's daily limit.
 
 ## Operations
 
@@ -225,7 +229,7 @@ Every request is logged as one line, and nothing in it can identify a person or 
 
 The Monitoring tab plots, per hour, the share of posts sent to review, the share of 👎 among rated requests and the mean confidence. The drift check computes the PSI of each logged feature over the last 100 requests against a reference set, with five quantile bins, and stays silent below 20 requests. It alerts when the PSI exceeds both 0.25, the usual level for a large shift, and 3 times what chance alone gives for the two sample sizes, (bins - 1) x (1/n reference + 1/n live). We added the second condition because, with 40 reference posts and 20 live ones, chance alone already gives 0.30. A second alert fires when more than 40% of at least 20 rated requests are 👎.
 
-The comparison in the Data section is the main lesson for the reference set. If the reference is drawn from CheckThat posts, which all have an image, the image features will alert on every normal day of our feed. The reference set must therefore keep the live share of posts without images (about 57%) and of videos. 
+The comparison in the Data section is the main lesson for the reference set. If the reference is drawn from CheckThat posts, which all have an image, the image features will alert on every normal day of our feed. The reference set must therefore keep the live share of posts without images (about 57%) and of videos.
 
 We ran `uv run python main.py drift-demo` on 16 normal inputs and 12 inputs shifted on purpose. The alert fires when a feature's PSI exceeds 0.25 and also 3 times the PSI expected by chance for the two sample sizes, which gave thresholds of 0.95 for the normal batch and 1.2 for the shifted one. On the normal inputs no feature alerted, and the highest PSI was 0.50, for confidence. On the shifted inputs three features alerted: the share of posts with an image (PSI 7.64), P(claim | image) (2.13) and P(disturbing) (2.25). The alert therefore stays quiet on normal inputs and fires on shifted ones. The false-alarm rate was measured on a single batch of 16 normal inputs, so it is a first check and not a stable estimate.
 
@@ -235,9 +239,9 @@ We ran `uv run python main.py drift-demo` on 16 normal inputs and 12 inputs shif
 | -------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Claims worth checking shown bare             | Fusion                   | 35 of 277 test claims (12.6%), 23% of them video thumbnails against 13% of the claims caught | More video posts in training, or a text-only route for thumbnails                 |
 | Wanted posts hidden                          | Fusion                   | 2 of 459 other test posts (0.4%)                                                             | Hide threshold kept at 0.90, guardrail at 40% hidden                              |
-| Disturbing real photos missed | Vision, disturbing probe | 55% of disturbing LAION images below the 0.72 threshold (33% at 0.49) | Threshold chosen on a validation split, more real photos |
-| Meme graphics flagged as disturbing | Vision, disturbing probe | Live test, 30 November: a picture of laughing emojis read as "may show violence" | Threshold raised from 0.49 to 0.72 (3% of safe images flagged instead of 5%) |
-| Fact-check rarely settles                    | Agent                    | 5 of 6 live checks "unverified"                                                              | The post falls back to a warning, which is safe but makes the hide almost useless |
+| Disturbing real photos missed                | Vision, disturbing probe | 55% of disturbing LAION images below the 0.72 threshold (33% at 0.49)                        | Threshold chosen on a validation split, more real photos                          |
+| Meme graphics flagged as disturbing          | Vision, disturbing probe | Live test, 30 November: a picture of laughing emojis read as "may show violence"             | Threshold raised from 0.49 to 0.72 (3% of safe images flagged instead of 5%)      |
+| Fact-check rarely settles                    | Agent                    | 6 of 9 live checks "unverified"                                                              | The post falls back to a warning, which is safe but makes the hide almost useless |
 | Strictest settings blurred nearly every post | Decision and bandit      | Live test, November 2026                                                                     | Lowest warning threshold fixed at 0.10, bandit prior tightened                    |
 
 We would fix the disturbing probe first. It is the component where a false negative does the most harm, and its weakness (real photos) is exactly what X shows most.
@@ -246,12 +250,12 @@ We would fix the disturbing probe first. It is the component where a false negat
 
 The review rule has two levels. A post with P(claim) at or above 0.90 is hidden and sent to the fact-check agent. A post between 0.18 and 0.90, or with P(disturbing) at or above 0.72, gets a warning and goes to the user's own judgement. At 300 posts a day and with the trained band, the shares measured on our feed give about 8 fact-checks and 90 warnings a day per user (14 and 138 on the test set).
 
-Our decision is **go with conditions**. On real tweets the product saves 12.7 minutes a day against no filter, catches 87% of the claims worth checking and hides fewer than 1 wanted post in 100, while mute words catch 3% and hide more wanted posts than claims. The conditions are the following:
+Our decision is **go with conditions**. On real tweets the product saves 12.7 minutes a day against no filter and 1.4 against warning on every post, catches 87% of the claims worth checking and hides fewer than 1 wanted post in 100, while mute words catch 3% and hide more wanted posts than claims. The conditions are the following:
 
 1. The disturbing threshold is re-chosen on a split of the training images, and its recall on real photos is measured again. Until then, a disturbing warning is a partial safety net, and the product should say so.
-2. A "false" or "misleading" verdict keeps a post hidden only once the agent has been checked against labelled claims. In the meantime, the fallback to a warning keeps it safe.
+2. A "false" or "misleading" verdict keeps a post hidden only once the agent is right on a larger set of labelled claims. So far 20 of its 27 verdicts on our hand-written claims are correct (74%), and the LLM judge cannot replace our labels (kappa -0.18). In the meantime, the fallback to a warning keeps it safe.
 3. The live share of warned posts stays under 40%. Above that, users start to click through warnings without reading them, and the 1.5 seconds per warning stops being realistic.
-4. The hand-written cases and the drift demo pass before the final version is tagged.
+4. The drift alert's false-alarm rate is measured on several batches of normal inputs. The drift demo used a single batch of 16, which shows the alert can stay quiet but not how often it fires by mistake.
 
 ## Bonus: reinforcement learning
 
@@ -292,4 +296,4 @@ The risks are the ones the design tries to contain. Feedback loops are the first
 1. `uv sync`, then copy `.env.example` to `.env` and set `GEMINI_API_KEY`. `HF_TOKEN` is optional, but `data/fetch_data.py` needs it to download UnsafeBench, after accepting the dataset's terms on Hugging Face with the same account.
 2. Only to retrain: `uv run python data/fetch_data.py` once, then `uv run python train.py` (embeddings are cached in `artifacts/cache/`). The models in `artifacts/models/` are enough to run the app. Either way, the first run downloads CLIP ViT-B/32 (about 600 MB).
 3. `uv run python app.py` for the App and Monitoring tabs.
-4. For the extension: `uv run python server.py`, then load `extension/` as an unpacked extension in Chrome (developer mode) and open x.com. The server only listens on 127.0.0.1. When X changes its page structure, the selectors at the top of `extension/content.js` are the only part to update.
+4. For the extension: `uv run python server.py`, then load `extension/` as an unpacked extension in Chrome (developer mode) and open x.com. When X changes its page structure, the selectors at the top of `extension/content.js` are the only part to update.

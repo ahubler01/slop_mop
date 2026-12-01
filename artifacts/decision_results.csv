@@ -1,0 +1,6 @@
+design,seconds_per_post,missed_rate,false_hide_rate,blur_share,minutes_lost_per_day,minutes_saved_vs_no_filter,saved_ci_low,saved_ci_high,saved_vs_warn_all_ci_low,saved_vs_warn_all_ci_high
+no filter,3.764,1.0,0.0,0.0,18.818,0.0,,,,
+mute words,3.967,0.968,0.026,0.0,19.837,-1.019,,,,
+warn every post,1.5,0.0,0.0,1.0,7.5,11.318,,,,
+one threshold (0.5),2.649,0.466,0.072,0.0,13.247,5.571,,,,
+cost band (the product),1.219,0.126,0.004,0.459,6.094,12.724,11.09,14.361,0.543,2.228

@@ -70,6 +70,21 @@ def best_band(p, flagged):
     return best[1], best[2]
 
 
+def bootstrap_minutes_saved(decisions, reference, flagged, n_boot=2000, seed=0):
+    """95% bootstrap interval of the minutes a day saved by `decisions` over `reference`.
+
+    Resamples the posts with replacement and recomputes both designs on the same sample.
+    """
+    decisions, reference, flagged = np.asarray(decisions), np.asarray(reference), np.asarray(flagged, bool)
+    rng = np.random.default_rng(seed)
+    saved = []
+    for _ in range(n_boot):
+        i = rng.integers(0, len(flagged), len(flagged))
+        lost = [seconds_per_post(outcome_counts(d[i], flagged[i])) for d in (reference, decisions)]
+        saved.append((lost[0] - lost[1]) * config.POSTS_PER_DAY / 60)
+    return tuple(np.percentile(saved, [2.5, 97.5]))
+
+
 def wilson(k, n, z=1.96):
     """95% Wilson interval for a proportion k/n."""
     if n == 0:

@@ -423,7 +423,7 @@ aside.speaker { display: none; }
       </div>
     </div>
   </div>
-  <aside class="speaker">The bars compare the whole product with the two baselines. With no filter, these mistakes cost 18.8 minutes a day. Mute words are worse at 19.8, because they hide 12 wanted posts for every 9 claims they catch. A single threshold at 0.5 gets down to 13.2 minutes but hides 7% of the other posts. The cost band reaches 6.1 minutes, which is 12.7 minutes saved, while catching 87% of the claims and hiding only 2 of 459 wanted posts.</aside>
+  <aside class="speaker">The bars compare the whole product with three simple designs. With no filter, these mistakes cost 18.8 minutes a day. Mute words are worse at 19.8, because they hide 12 wanted posts for every 9 claims they catch. A single threshold at 0.5 gets down to 13.2 minutes but hides 7% of the other posts. Warning on every post is the hardest rival: it misses nothing and costs 7.5 minutes, but a warning on every post would no longer be read. The cost band reaches 6.1 minutes, which is 12.7 minutes saved, and 1.4 minutes better than warning on everything, with a 95% interval of 0.5 to 2.2. It does this while catching 87% of the claims and hiding only 2 of 459 wanted posts.</aside>
 </section>
 
 <!-- 10 · ERRORS -->
@@ -466,20 +466,20 @@ aside.speaker { display: none; }
     <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:34px;">
       <div class="stat sm a" style="--d:2"><p class="n" style="color:var(--warn-d)">~90</p><p class="l">warnings: P(claim) 0.18 to 0.90 or a disturbing image, judged by the user</p></div>
       <div class="stat sm a" style="--d:3"><p class="n" style="color:var(--hide)">~8</p><p class="l">fact-checks: P(claim) ≥ 0.90, hidden and sent to the agent</p></div>
-      <div class="stat sm a" style="--d:4"><p class="n">€0.38</p><p class="l">per month for the agent, €0 for scoring (0.18 s median)</p></div>
+      <div class="stat sm a" style="--d:4"><p class="n">€0.47</p><p class="l">per month for the agent, €0 for scoring (0.18 s median)</p></div>
       <div class="stat sm a" style="--d:5"><p class="n">16 s</p><p class="l">per fact-check, in the background, with no delay to the feed</p></div>
     </div>
     <div style="display:grid; grid-template-columns:1fr 600px; gap:34px; align-items:stretch;" class="grow">
       <div class="a" style="--d:6; background:var(--ink); color:var(--on); border-radius:20px; padding:30px 38px; display:flex; flex-direction:column; justify-content:center; gap:22px;">
         <div style="display:flex; gap:12px;" id="verdicts"></div>
-        <div><p style="font-family:var(--display); font-size:44px; font-weight:700; letter-spacing:-0.02em">5 of 6 live checks: “unverified”</p><p style="font-size:22px; color:var(--on-soft); margin-top:8px">Fallback to a warning: safe, but with an almost useless hide decision for now</p><p class="shot-cap" style="margin-top:22px">Right: live check, 1 Dec 2026 · verdict “supported”, post shown with its sources</p></div>
+        <div><p style="font-family:var(--display); font-size:44px; font-weight:700; letter-spacing:-0.02em">6 of 9 live checks: “unverified”</p><p style="font-size:22px; color:var(--on-soft); margin-top:8px">Fallback to a warning: safe, but with an almost useless hide decision for now · 20 of 27 verdicts correct on our hand-written claims</p><p class="shot-cap" style="margin-top:22px">Right: live check, 1 Dec 2026 · verdict “supported”, post shown with its sources</p></div>
       </div>
       <div class="a" style="--d:7; display:flex; flex-direction:column; justify-content:flex-end;">
         <img class="shot" src="presentation_assets/x-factcheck.png" alt="Screenshot of a Slop Mop fact-check bar on X: Fact-check supported, with a summary of the evidence and two source links, above the post it checked" style="width:600px">
       </div>
     </div>
   </div>
-  <aside class="speaker">At 300 posts a day, the shares on our own feed give about 90 warnings and 8 fact-checks per user per day. The agent costs about 38 cents a month and runs in the background, so its 16 seconds never delay the feed. The weak point is the verdict. On live posts it came back unverified 5 times out of 6, and the post then falls back to a warning, which is safe. The screenshot on the right is a check from 1 December that came back supported, with its two sources. The agent has still not been evaluated on labelled claims.</aside>
+  <aside class="speaker">At 300 posts a day, the shares on our own feed give about 90 warnings and 8 fact-checks per user per day. The agent costs about 47 cents a month and runs in the background, so its 16 seconds never delay the feed. The weak point is the verdict. On live posts it came back unverified 6 times out of 9, and the post then falls back to a warning, which is safe. On our 27 hand-written claims, 20 verdicts were correct by our own labels. The screenshot on the right is a check from 1 December that came back supported, with its two sources.</aside>
 </section>
 
 <!-- 12 · OPERATIONS -->
@@ -504,9 +504,9 @@ aside.speaker { display: none; }
         <p class="note-small a" style="--d:4">Illustrative line in the format of the real log, with the scores of the second example post</p>
       </div>
       <div style="flex:1; display:flex; flex-direction:column; gap:14px;">
-        <p class="cap a" style="--d:3">Drift alert: PSI per feature over the last 100 requests</p>
+        <p class="cap a" style="--d:3">Drift alert: PSI per feature over the last 100 requests · illustrative curve</p>
         <svg id="psiChart" width="800" height="330" viewBox="0 0 800 330" aria-label="Line chart of drift over requests, staying under the alert line and then crossing it"></svg>
-        <p class="a" style="--d:6; font-size:22px; line-height:1.45; color:var(--on-soft)">Alert condition: PSI above 0.25 <b style="color:var(--on)">and</b> above twice the chance level (0.30 with 40 reference and 20 live posts) · second alert at 40% 👎</p>
+        <p class="a" style="--d:6; font-size:22px; line-height:1.45; color:var(--on-soft)">Alert condition: PSI above 0.25 <b style="color:var(--on)">and</b> above 3 times the chance level (0.30 with 40 reference and 20 live posts) · second alert at 40% 👎</p>
       </div>
     </div>
   </div>
@@ -552,9 +552,9 @@ aside.speaker { display: none; }
     </div>
     <div class="conds">
       <div class="cond a" style="--d:2"><span class="box"></span><p><b>Disturbing threshold</b> re-chosen on a training split, with recall on real photos measured again · until then, a partial safety net, stated as such</p></div>
-      <div class="cond a" style="--d:3"><span class="box"></span><p><b>“False” verdict as a reason to keep a post hidden</b> only after evaluation of the agent on labelled claims · until then, fallback to a warning</p></div>
+      <div class="cond a" style="--d:3"><span class="box"></span><p><b>“False” verdict as a reason to keep a post hidden</b> only once the agent is right on a larger labelled set · 20 of 27 correct so far, until then fallback to a warning</p></div>
       <div class="cond a" style="--d:4"><span class="box"></span><p><b>Share of warned posts under 40%</b> · above that share, click-through without reading, and 1.5 s no longer realistic</p></div>
-      <div class="cond a" style="--d:5"><span class="box"></span><p><b>Hand-written cases and drift demo</b> passed before the final version is tagged</p></div>
+      <div class="cond a" style="--d:5"><span class="box"></span><p><b>Drift alert’s false-alarm rate</b> measured on several normal batches · the demo used a single batch of 16</p></div>
     </div>
     <div class="grow"></div>
     <div class="a" style="--d:6; display:flex; justify-content:space-between; align-items:flex-end;">
@@ -562,7 +562,7 @@ aside.speaker { display: none; }
       <p class="mono" style="font-size:22px; letter-spacing:.16em; font-weight:700">THANK YOU</p>
     </div>
   </div>
-  <aside class="speaker">Our decision is to go ahead, with conditions. On real tweets the product saves 12.7 minutes a day, catches 87% of the claims worth checking and hides fewer than 1 wanted post in 100, while mute words catch 3%. The disturbing threshold first has to be re-chosen and measured again on real photos. The agent can keep posts hidden only once it has been evaluated. Warnings have to stay under 40% of posts, and the hand-written cases and the drift demo have to pass before the final tag. Thank you.</aside>
+  <aside class="speaker">Our decision is to go ahead, with conditions. On real tweets the product saves 12.7 minutes a day, catches 87% of the claims worth checking and hides fewer than 1 wanted post in 100, while mute words catch 3%. The disturbing threshold first has to be re-chosen and measured again on real photos. The agent can keep posts hidden only once it is right on a larger set of labelled claims: so far 20 of its 27 verdicts are correct. Warnings have to stay under 40% of posts, and the drift alert’s false-alarm rate has to be measured on more than one batch of normal inputs. Thank you.</aside>
 </section>
 
 <!-- chrome -->
@@ -641,6 +641,7 @@ aside.speaker { display: none; }
   hbars('minBars', [
     ['No filter', 18.8, C.grey, 'misses 100% of claims', '18.8', 'min'],
     ['X mute words', 19.8, C.hide, 'baseline · worse than no filter', '19.8', 'min'],
+    ['Warn every post', 7.5, C.dgrey, 'breaks the 40% warning cap', '7.5', 'min'],
     ['One threshold at 0.5', 13.2, C.dgrey, 'hides 7.2% of other posts', '13.2', 'min'],
     ['Cost band', 6.1, C.agent, 'Slop Mop', '6.1', 'min']
   ], 20, 640, 3);
@@ -660,13 +661,13 @@ aside.speaker { display: none; }
     document.getElementById('pairBars').innerHTML = h;
   })();
 
-  // verdict tokens: 5 unverified, 1 supported
+  // verdict tokens: the 9 live checks of 28-29 Nov in order (logs/events-*.jsonl)
   (function () {
-    var h = '';
-    for (var i = 0; i < 6; i++) {
-      var sup = i === 5;
-      h += '<div class="pop" style="--d:' + (12 + i * 3) + '; width:78px; height:96px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:' + (sup ? '#1FB89A' : '#2A3140') + '; color:' + (sup ? '#0B0D12' : '#A9B0BD') + '"><span style="font-family:var(--display); font-size:34px; font-weight:700">' + (sup ? '✓' : '?') + '</span><span style="font-family:var(--mono); font-size:11px; letter-spacing:.06em">' + (sup ? 'SUPPORTED' : 'UNVERIFIED') + '</span></div>';
-    }
+    var h = '', look = {u: ['#2A3140', '#A9B0BD', '?', 'UNVERIFIED'], s: ['#1FB89A', '#0B0D12', '✓', 'SUPPORTED'], m: ['#FF5A36', '#0B0D12', '!', 'MISLEADING']};
+    'uuusuuusm'.split('').forEach(function (k, i) {
+      var v = look[k];
+      h += '<div class="pop" style="--d:' + (12 + i * 2) + '; width:78px; height:96px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:' + v[0] + '; color:' + v[1] + '"><span style="font-family:var(--display); font-size:34px; font-weight:700">' + v[2] + '</span><span style="font-family:var(--mono); font-size:10px; letter-spacing:.04em">' + v[3] + '</span></div>';
+    });
     document.getElementById('verdicts').innerHTML = h;
   })();
 
@@ -678,9 +679,9 @@ aside.speaker { display: none; }
     var vals = [.12, .09, .15, .11, .18, .14, .1, .16, .2, .13, .17, .12, .15, .19, .14, .16, .22, .18, .5, .74, .92, 1.05];
     var pts = vals.map(function (v, i) { return [L + i * (R - L) / (vals.length - 1), y(v)]; });
     var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
-    s += '<rect x="' + L + '" y="' + y(1.2) + '" width="' + (R - L) + '" height="' + (y(0.3) - y(1.2)) + '" fill="rgba(255,90,54,.07)"/>';
-    s += '<line x1="' + L + '" x2="' + R + '" y1="' + y(0.3) + '" y2="' + y(0.3) + '" stroke="#FF5A36" stroke-width="3" stroke-dasharray="10 7"/>';
-    s += '<text x="' + (L + 10) + '" y="' + (y(0.3) - 12) + '" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#FF8A6E">ALERT LEVEL (0.25 AND 2× CHANCE)</text>';
+    s += '<rect x="' + L + '" y="' + y(1.2) + '" width="' + (R - L) + '" height="' + (y(0.9) - y(1.2)) + '" fill="rgba(255,90,54,.07)"/>';
+    s += '<line x1="' + L + '" x2="' + R + '" y1="' + y(0.9) + '" y2="' + y(0.9) + '" stroke="#FF5A36" stroke-width="3" stroke-dasharray="10 7"/>';
+    s += '<text x="' + (L + 10) + '" y="' + (y(0.9) - 12) + '" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#FF8A6E">ALERT LEVEL 0.90 (0.25 AND 3× CHANCE)</text>';
     s += '<path d="' + d + '" fill="none" stroke="#F2F0EA" stroke-width="4" stroke-linejoin="round" pathLength="1" style="stroke-dasharray:1; stroke-dashoffset:1" class="drawline"/>';
     var last = pts[pts.length - 1];
     s += '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="10" fill="#FF5A36" class="pop" style="--d:30"/>';

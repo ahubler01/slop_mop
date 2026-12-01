@@ -189,10 +189,29 @@ def main():
         m["F1 (threshold tuned on val)"] = f1_score(y[test], p[test] >= best_t)
         rows.append({"model": name, **{k: round(v, 3) for k, v in m.items()}})
     results = pd.DataFrame(rows)
-    product = decision.summarise(decision.decide(posts.loc[test, "p_claim"], t_low, t_high), y[test].astype(bool))
-    single = decision.summarise(decision.decide(posts.loc[test, "p_claim"], 0.5, 0.5), y[test].astype(bool))
-    baseline = decision.summarise(np.where(mute[test] > 0, "hide", "show"), y[test].astype(bool))
-    decisions = pd.DataFrame({"mute words": baseline, "one threshold (0.5)": single, "cost band (the product)": product}).T.round(3)
+    flagged_test = y[test].astype(bool)
+    n_test = int(test.sum())
+    designs = {
+        "no filter": np.full(n_test, "show"),
+        "mute words": np.where(mute[test] > 0, "hide", "show"),
+        # The trivial policy to beat on the time metric: a warning costs only 1.5 s, so blurring
+        # everything already removes every miss. It breaks the 40% warning cap, though.
+        "warn every post": np.full(n_test, "blur"),
+        "one threshold (0.5)": decision.decide(posts.loc[test, "p_claim"], 0.5, 0.5),
+        "cost band (the product)": decision.decide(posts.loc[test, "p_claim"], t_low, t_high),
+    }
+    decisions = pd.DataFrame({name: decision.summarise(d, flagged_test) for name, d in designs.items()}).T
+    no_filter_minutes = decisions.at["no filter", "minutes_lost_per_day"]
+    decisions["minutes_saved_vs_no_filter"] = no_filter_minutes - decisions["minutes_lost_per_day"]
+    low, high = decision.bootstrap_minutes_saved(designs["cost band (the product)"], designs["no filter"], flagged_test)
+    decisions["saved_ci_low"], decisions["saved_ci_high"] = np.nan, np.nan
+    decisions.loc["cost band (the product)", ["saved_ci_low", "saved_ci_high"]] = [low, high]
+    # Does the product beat the trivial "warn every post" policy, beyond resampling noise?
+    low, high = decision.bootstrap_minutes_saved(designs["cost band (the product)"], designs["warn every post"], flagged_test)
+    decisions["saved_vs_warn_all_ci_low"], decisions["saved_vs_warn_all_ci_high"] = np.nan, np.nan
+    decisions.loc["cost band (the product)", ["saved_vs_warn_all_ci_low", "saved_vs_warn_all_ci_high"]] = [low, high]
+    decisions = decisions.round(3)
+    decisions.to_csv(config.ARTIFACTS / "decision_results.csv", index_label="design")
     print("\nTest posts (n=%d, %d worth checking): the lab's official test set. Its best team reached F1 0.73 "
           "(Fraunhofer SIT, fine-tuned BERT + image model).\n" % (test.sum(), y[test].sum()))
     print(results.to_string(index=False))
