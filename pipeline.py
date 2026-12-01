@@ -67,15 +67,24 @@ def models():
     }
 
 
+def _is_file(path: Path) -> bool:
+    """Path.is_file, but a string that cannot be a file name (a long post: over 255 bytes
+    between slashes) is simply not a file, instead of an OSError."""
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
 def read_input(raw_input: str) -> tuple[str, Path | None]:
     """(text, image path or None)."""
     raw = str(raw_input).strip()
-    if len(raw) < 300 and Path(raw).suffix.lower() in IMAGE_SUFFIXES and Path(raw).is_file():
+    if len(raw) < 300 and Path(raw).suffix.lower() in IMAGE_SUFFIXES and _is_file(Path(raw)):
         return "", Path(raw)
     lines = raw.splitlines()
     if lines and lines[-1].lower().startswith("image:"):
         path = Path(lines[-1].split(":", 1)[1].strip())
-        return "\n".join(lines[:-1]).strip(), path if path.is_file() else None
+        return "\n".join(lines[:-1]).strip(), path if _is_file(path) else None
     return raw, None
 
 
