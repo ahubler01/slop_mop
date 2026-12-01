@@ -6,7 +6,7 @@
 
 | First name | GitHub username | Main areas |
 |---|---|---|
-| Armand | ahubler01 | |
+| Armand | ahubler01 | Product code and iterations |
 | James | jhaunso | Evaluation |
 | Samer | Kaib03 | Monitoring tab, App tab polish |
 | Juan | JuanDiazBernardo1234 | Evaluation results in the report |
@@ -18,7 +18,9 @@
 
 | Date | Who | What |
 |---|---|---|
+| 2026-11-18 | Armand | Project idea and first summary (AI feed filter browser extension) |
 | 2026-11-30 | Armand | First push of the product code |
+| 2026-12-01 | Armand | Iterations on the code and report: warn-every-post baseline and bootstrap intervals in `train.py`, report and slide fixes |
 | 2026-11-30 | James | Evaluation: 32 cases, drift reference and shifted sets, fact-check labels, LLM judge, alert thresholds |
 | 2026-12-01 | Leopoldo | Presentation slides (built with Claude) |
 | 2026-12-01 | Juan | Checked the report and updated it with the evaluation and drift results |
